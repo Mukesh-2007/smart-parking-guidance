@@ -1,0 +1,110 @@
+{
+  "A1": {
+    "bbox": [
+      60,
+      60,
+      180,
+      260
+    ],
+    "ground_truth_occupied": true
+  },
+  "A2": {
+    "bbox": [
+      200,
+      60,
+      320,
+      260
+    ],
+    "ground_truth_occupied": true
+  },
+  "A3": {
+    "bbox": [
+      340,
+      60,
+      460,
+      260
+    ],
+    "ground_truth_occupied": true
+  },
+  "A4": {
+    "bbox": [
+      480,
+      60,
+      600,
+      260
+    ],
+    "ground_truth_occupied": true
+  },
+  "A5": {
+    "bbox": [
+      620,
+      60,
+      740,
+      260
+    ],
+    "ground_truth_occupied": false
+  },
+  "A6": {
+    "bbox": [
+      760,
+      60,
+      880,
+      260
+    ],
+    "ground_truth_occupied": true
+  },
+  "B1": {
+    "bbox": [
+      60,
+      320,
+      180,
+      520
+    ],
+    "ground_truth_occupied": true
+  },
+  "B2": {
+    "bbox": [
+      200,
+      320,
+      320,
+      520
+    ],
+    "ground_truth_occupied": true
+  },
+  "B3": {
+    "bbox": [
+      340,
+      320,
+      460,
+      520
+    ],
+    "ground_truth_occupied": true
+  },
+  "B4": {
+    "bbox": [
+      480,
+      320,
+      600,
+      520
+    ],
+    "ground_truth_occupied": false
+  },
+  "B5": {
+    "bbox": [
+      620,
+      320,
+      740,
+      520
+    ],
+    "ground_truth_occupied": false
+  },
+  "B6": {
+    "bbox": [
+      760,
+      320,
+      880,
+      520
+    ],
+    "ground_truth_occupied": false
+  }
+}

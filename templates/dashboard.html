@@ -1,0 +1,4089 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>KEC ParkSense — Kongu Engineering College Smart Parking Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="/static/img/kec_official_crest.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Chart.js for Campus Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      /* STRICTLY WHITE, GREEN, AND BLUE PALETTE - KONGU ENGINEERING COLLEGE (KEC) */
+      --bg-canvas: #f0f4f9;
+      --white: #ffffff;
+      --kec-navy: #002855;
+      --kec-blue: #0052cc;
+      --kec-blue-hover: #0043a8;
+      --kec-blue-light: #e8f1fc;
+      --kec-blue-border: #b9d5fc;
+      --kec-blue-subtle: #dbeafe;
+      --kec-blue-muted: #2563eb;
+      --kec-green: #008751;
+      --kec-green-hover: #006b40;
+      --kec-green-light: #e6f7ef;
+      --kec-green-border: #86e2b6;
+      --kec-green-accent: #10b981;
+      --border-light: #d4e0ee;
+      --text-primary: #002855;
+      --text-body: #1e293b;
+      --text-muted: #526b88;
+      --shadow-sm: 0 2px 6px rgba(0, 40, 85, 0.06);
+      --shadow-md: 0 4px 14px rgba(0, 40, 85, 0.10);
+      --shadow-lg: 0 8px 26px rgba(0, 40, 85, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(0, 82, 204, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(0, 135, 81, 0.05) 0%, transparent 40%);
+      color: var(--text-body);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding: 16px 20px 50px;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* ================= TOP INSTITUTIONAL HEADER ================= */
+    .header-main {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 16px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 40, 85, 0.06);
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-main::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--kec-blue) 0%, var(--kec-green) 50%, var(--kec-navy) 100%);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* Dual Logo Showcase Box */
+    .kec-logo-box {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border: 1.5px solid var(--kec-blue-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kec-crest-img {
+      height: 60px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .kec-brand-divider {
+      width: 1px;
+      height: 48px;
+      background: var(--kec-blue-border);
+    }
+
+    .kec-wordmark-img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-text h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--kec-navy);
+      line-height: 1.15;
+    }
+
+    .kec-badge-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--kec-green);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--kec-green);
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 6px rgba(0, 135, 81, 0.6);
+    }
+
+    .kec-subtext {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Engine Switcher */
+    .engine-badge {
+      background: var(--kec-blue-light);
+      border: 1px solid var(--kec-blue-border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .engine-title {
+      color: var(--kec-navy);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .engine-btn {
+      background: var(--white);
+      border: 1px solid var(--kec-blue-border);
+      color: var(--kec-navy);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .engine-btn.active {
+      background: var(--kec-blue);
+      color: var(--white);
+      border-color: var(--kec-blue);
+      box-shadow: 0 2px 8px rgba(0, 82, 204, 0.3);
+    }
+
+    .engine-btn:hover:not(.active) {
+      background: var(--kec-blue-subtle);
+      border-color: var(--kec-blue);
+    }
+
+    /* ================= BUTTONS ================= */
+    .dashboard-btn {
+      background: var(--kec-blue);
+      color: var(--white);
+      border: 1px solid var(--kec-blue);
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 82, 204, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dashboard-btn:hover {
+      background: var(--kec-blue-hover);
+      box-shadow: 0 4px 12px rgba(0, 82, 204, 0.35);
+    }
+
+    .dashboard-btn.secondary {
+      background: var(--white);
+      border: 1.5px solid var(--kec-blue-border);
+      color: var(--kec-navy);
+      box-shadow: none;
+    }
+
+    .dashboard-btn.secondary:hover {
+      background: var(--kec-blue-light);
+      border-color: var(--kec-blue);
+      color: var(--kec-blue);
+    }
+
+    .dashboard-btn.success {
+      background: var(--kec-green);
+      border-color: var(--kec-green);
+      color: var(--white);
+      box-shadow: 0 2px 8px rgba(0, 135, 81, 0.25);
+    }
+
+    .dashboard-btn.success:hover {
+      background: var(--kec-green-hover);
+      box-shadow: 0 4px 12px rgba(0, 135, 81, 0.35);
+    }
+
+    /* ================= MULTI-LOT CAMPUS SECTION ================= */
+    .lots-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .lots-section-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      color: var(--kec-navy);
+      text-transform: uppercase;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .campus-overall-badge {
+      background: var(--kec-green-light);
+      border: 1px solid var(--kec-green-border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11.5px;
+      color: var(--kec-green);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 135, 81, 0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .add-lot-action-btn {
+      background: var(--white);
+      border: 1.5px dashed var(--kec-blue);
+      color: var(--kec-blue);
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .add-lot-action-btn:hover {
+      background: var(--kec-blue);
+      color: var(--white);
+      border-style: solid;
+      box-shadow: 0 4px 14px rgba(0, 82, 204, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .lots-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .lot-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 2px 8px rgba(0, 40, 85, 0.04);
+      position: relative;
+      border-left: 4px solid var(--border-light);
+      overflow: hidden;
+    }
+
+    .lot-card:hover {
+      border-color: var(--kec-blue-border);
+      box-shadow: 0 8px 24px rgba(0, 82, 204, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .lot-card.active {
+      border-color: var(--kec-blue);
+      border-left-color: var(--kec-blue);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f8fe 100%);
+      box-shadow: 0 8px 24px rgba(0, 82, 204, 0.16);
+    }
+
+    /* Top Row: Title & Availability */
+    .lot-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lot-title-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lot-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .lot-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--kec-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .lot-avail-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: 'Space Mono', monospace;
+      flex-shrink: 0;
+      border: 1px solid currentColor;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lot-avail-pill .num {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .lot-avail-pill .lbl {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* Middle Row: Facility Badge & Location */
+    .lot-card-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lot-type-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      background: var(--kec-blue-light);
+      border: 1px solid var(--kec-blue-border);
+      color: var(--kec-blue);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .lot-desc {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Bottom Row: Camera Status & Action Buttons */
+    .lot-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 82, 204, 0.08);
+      margin-top: 2px;
+      gap: 8px;
+    }
+
+    .lot-cam-indicator {
+      font-family: 'Space Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .lot-cam-indicator.live {
+      color: var(--kec-green);
+    }
+
+    .cam-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .cam-dot.live {
+      background: var(--kec-green);
+      box-shadow: 0 0 6px rgba(0, 135, 81, 0.6);
+    }
+
+    .cam-dot.off {
+      background: #94a3b8;
+    }
+
+    .lot-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .lot-btn-cam,
+    .lot-btn-edit {
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .lot-btn-cam {
+      background: var(--kec-blue-light);
+      color: var(--kec-blue);
+      border: 1px solid var(--kec-blue-border);
+    }
+
+    .lot-btn-cam:hover {
+      background: var(--kec-blue);
+      color: var(--white);
+      border-color: var(--kec-blue);
+      box-shadow: 0 2px 8px rgba(0, 82, 204, 0.25);
+    }
+
+    .lot-btn-edit {
+      background: var(--white);
+      color: var(--kec-navy);
+      border: 1px solid var(--border-light);
+    }
+
+    .lot-btn-edit:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: var(--kec-blue);
+    }
+
+    /* ================= NAVIGATION TABS ================= */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--border-light);
+      padding-bottom: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-family: 'Oswald', sans-serif;
+      font-size: 14.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 18px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .nav-tab:hover {
+      color: var(--kec-blue);
+      background: var(--kec-blue-light);
+      border-color: var(--kec-blue-border);
+    }
+
+    .nav-tab.active {
+      background: var(--kec-navy);
+      color: var(--white);
+      border-color: var(--kec-navy);
+      box-shadow: 0 4px 12px rgba(0, 40, 85, 0.2);
+    }
+
+    .nav-tab-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: var(--kec-blue-light);
+      color: var(--kec-navy);
+      font-weight: bold;
+    }
+
+    .nav-tab.active .nav-tab-badge {
+      background: var(--kec-green);
+      color: var(--white);
+    }
+
+    /* Tab Panes */
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ================= LIVE GUIDANCE VIEW ================= */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .video-panel {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .video-container {
+      width: 100%;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #001228;
+      border: 1.5px solid var(--kec-blue-border);
+    }
+
+    .video-container img {
+      width: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    #edit-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      display: none;
+      z-index: 10;
+    }
+
+    #guidance-trajectory-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      display: block;
+    }
+
+    .video-footer {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Stream Toolbar & Quick Controls */
+    .stream-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--kec-blue-light);
+      border: 1px solid var(--kec-blue-border);
+      border-radius: 8px;
+    }
+
+    .stream-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--kec-navy);
+      flex-wrap: wrap;
+    }
+
+    .live-pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: livePulse 1.8s infinite;
+      display: inline-block;
+    }
+
+    @keyframes livePulse {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      }
+
+      70% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      }
+
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    .stream-btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stream-btn {
+      background: var(--white);
+      border: 1px solid var(--kec-blue-border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--kec-navy);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .stream-btn:hover {
+      background: var(--kec-blue);
+      color: var(--white);
+      border-color: var(--kec-blue);
+    }
+
+    .stream-btn.active {
+      background: var(--kec-blue);
+      color: var(--white);
+      border-color: var(--kec-blue);
+    }
+
+    /* Category pills */
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      color: var(--kec-navy);
+      font-weight: 500;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .cat-dot.faculty {
+      background: var(--kec-blue);
+    }
+
+    .cat-dot.student {
+      background: var(--kec-green);
+    }
+
+    .cat-dot.visitor {
+      background: var(--kec-blue-muted);
+    }
+
+    .cat-dot.reserved {
+      background: var(--kec-navy);
+    }
+
+    /* LED Guidance Signage */
+    .sign {
+      background: linear-gradient(135deg, var(--kec-navy) 0%, #001b3d 100%);
+      border: 2px solid var(--kec-blue);
+      border-radius: 10px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sign-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .P-badge {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 38px;
+      color: var(--white);
+      background: var(--kec-blue);
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 82, 204, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .sign-title h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .sign-title p {
+      color: var(--kec-blue-border);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .sign-count {
+      text-align: right;
+    }
+
+    .sign-count .num {
+      font-family: 'Space Mono', monospace;
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--kec-green-accent);
+      line-height: 1;
+      text-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+    }
+
+    .sign-count .label {
+      color: var(--kec-blue-subtle);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* Guidance & Turn-by-Turn Wayfinding Banner */
+    .guidance-card {
+      margin-top: 14px;
+      background: var(--white);
+      border: 1px solid var(--kec-green-border);
+      border-left: 4px solid var(--kec-green);
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .guidance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .guidance-beacon {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--kec-green);
+      box-shadow: 0 0 0 0 rgba(0, 135, 81, 0.7);
+      animation: livePulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    .guidance-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kec-green);
+      font-weight: 700;
+    }
+
+    .guidance-main-title {
+      font-size: 13.5px;
+      color: var(--kec-navy);
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .guidance-stat-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 14px;
+      background: var(--kec-green-light);
+      border: 1px solid var(--kec-green-border);
+      color: var(--kec-green);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .guidance-stat-pill .lbl {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .guidance-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--kec-blue-light);
+      color: var(--kec-blue);
+      border: 1px solid var(--kec-blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-item.target .step-dot {
+      background: var(--kec-green-light);
+      color: var(--kec-green);
+      border-color: var(--kec-green-border);
+    }
+
+    .step-content {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--kec-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-connector {
+      color: var(--border-light);
+      font-size: 12px;
+      font-family: 'Space Mono', monospace;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* Role Filter Selector */
+    .role-filter-row {
+      margin: 18px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .role-filter-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--kec-navy);
+      font-weight: 700;
+    }
+
+    .role-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .role-btn {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .role-btn:hover {
+      color: var(--kec-blue);
+      border-color: var(--kec-blue);
+    }
+
+    .role-btn.active {
+      background: var(--kec-blue);
+      color: var(--white);
+      border-color: var(--kec-blue);
+    }
+
+    /* Slot Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .slot {
+      background: var(--white);
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 12px 6px 10px;
+      text-align: center;
+      position: relative;
+      transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .slot .code {
+      font-family: 'Space Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--kec-navy);
+    }
+
+    .slot-cat-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-top: 4px;
+      font-weight: 700;
+      background: var(--kec-blue-light);
+      color: var(--kec-blue);
+      border: 1px solid var(--kec-blue-border);
+    }
+
+    .slot .state {
+      margin-top: 6px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    .slot .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin: 6px auto 0;
+    }
+
+    /* FREE SLOT: White card with Green accents */
+    .slot.free {
+      background: var(--white);
+      border: 2px solid var(--kec-green);
+      box-shadow: 0 2px 10px rgba(0, 135, 81, 0.15);
+    }
+
+    .slot.free .dot {
+      background: var(--kec-green);
+      box-shadow: 0 0 8px rgba(0, 135, 81, 0.8);
+    }
+
+    .slot.free .code {
+      color: var(--kec-green);
+    }
+
+    .slot.free .state {
+      color: var(--kec-green);
+    }
+
+    .slot.free .slot-cat-badge {
+      background: var(--kec-green-light);
+      border-color: var(--kec-green-border);
+      color: var(--kec-green);
+    }
+
+    /* OCCUPIED SLOT: Solid Royal Blue card with White text */
+    .slot.occupied {
+      background: var(--kec-blue);
+      border: 2px solid var(--kec-navy);
+      color: var(--white);
+      box-shadow: 0 2px 10px rgba(0, 82, 204, 0.25);
+    }
+
+    .slot.occupied .dot {
+      background: var(--white);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    .slot.occupied .code {
+      color: var(--white);
+    }
+
+    .slot.occupied .state {
+      color: var(--kec-blue-light);
+    }
+
+    .slot.occupied .slot-cat-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: var(--white);
+    }
+
+    /* RESERVED SLOT: Pure White with Navy Blue border */
+    .slot.reserved {
+      background: var(--kec-blue-light);
+      border: 2px solid var(--kec-navy);
+    }
+
+    .slot.reserved .dot {
+      background: var(--kec-navy);
+    }
+
+    .slot.reserved .code {
+      color: var(--kec-navy);
+    }
+
+    .slot.reserved .state {
+      color: var(--kec-navy);
+    }
+
+    .slot.recommended {
+      transform: translateY(-3px);
+      box-shadow: 0 0 0 3px var(--kec-green), 0 8px 20px rgba(0, 135, 81, 0.3);
+    }
+
+    .slot.target-routed {
+      transform: translateY(-3px);
+      box-shadow: 0 0 0 3px var(--kec-green), 0 8px 20px rgba(0, 135, 81, 0.35);
+      border-color: var(--kec-green);
+    }
+
+    .slot-nav-tag {
+      margin-top: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--kec-blue);
+      background: var(--kec-blue-light);
+      padding: 2px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--kec-blue-border);
+      transition: all 0.15s ease;
+    }
+
+    .slot-nav-tag.active {
+      color: var(--white);
+      background: var(--kec-green);
+      border-color: var(--kec-green);
+    }
+
+    /* ================= GATE & SESSIONS VIEW ================= */
+    .gate-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 850px) {
+      .gate-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-box {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--kec-navy);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--border-light);
+      padding-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--kec-navy);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid var(--border-light);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--text-body);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--kec-blue);
+      box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Sessions Table */
+    .table-responsive {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    .college-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .college-table th {
+      background: var(--kec-blue-light);
+      padding: 11px 12px;
+      color: var(--kec-navy);
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid var(--kec-blue-border);
+      font-weight: 700;
+    }
+
+    .college-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-light);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .college-table tr:hover {
+      background: var(--kec-blue-light);
+    }
+
+    /* ================= ANALYTICS VIEW ================= */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 750px) {
+      .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--kec-blue);
+    }
+
+    .kpi-card .val {
+      font-family: 'Space Mono', monospace;
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--kec-navy);
+      margin-top: 4px;
+    }
+
+    .kpi-card .lbl {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ================= VIOLATIONS VIEW ================= */
+    .violation-card {
+      background: var(--white);
+      border: 1.5px solid var(--kec-blue-border);
+      border-left: 5px solid var(--kec-blue);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .violation-title {
+      font-weight: 700;
+      color: var(--kec-navy);
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Edit Toolbar & Slot Drawer */
+    .edit-toolbar {
+      display: none;
+      margin-bottom: 20px;
+      background: var(--white);
+      border: 2px dashed var(--kec-blue);
+      border-radius: 8px;
+      padding: 14px 20px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slot-editor-panel {
+      margin-top: 14px;
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .slot-editor-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .slot-edit-card {
+      background: var(--kec-blue-light);
+      border: 1px solid var(--kec-blue-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .slot-edit-card select {
+      background: var(--white);
+      color: var(--kec-navy);
+      border: 1px solid var(--kec-blue-border);
+      font-size: 11px;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-weight: 600;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 40, 85, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .pass-slip {
+      background: var(--white);
+      color: var(--text-body);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      border: 2px solid var(--kec-blue-border);
+    }
+
+    .pass-header {
+      text-align: center;
+      border-bottom: 2px dashed var(--kec-blue-border);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+
+    .pass-slot-banner {
+      background: var(--kec-navy);
+      color: var(--white);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .pass-slot-banner .slot-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--kec-green-accent);
+    }
+
+    .pass-details {
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .pass-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .pass-row .key {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pass-row .val {
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      color: var(--kec-navy);
+    }
+
+    .pass-qr-box {
+      text-align: center;
+      background: var(--kec-blue-light);
+      border: 1px solid var(--kec-blue-border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .pass-qr-box svg {
+      margin: 0 auto;
+      display: block;
+    }
+
+    .lot-modal-card {
+      background: var(--white);
+      border: 1px solid var(--kec-blue-border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      border-top: 4px solid var(--kec-blue);
+    }
+
+    .lot-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-close-x {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .modal-close-x:hover {
+      color: var(--kec-navy);
+    }
+
+    footer {
+      margin-top: 48px;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-align: center;
+      border-top: 1px solid var(--border-light);
+      padding-top: 16px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- ================= TOP INSTITUTIONAL HEADER ================= -->
+    <header class="header-main">
+      <div class="header-brand">
+        <div class="kec-logo-box">
+          <!-- Official KEC Crest Emblem -->
+          <img src="/static/img/kec_official_crest.png" alt="Kongu Engineering College Official Crest"
+            class="kec-crest-img">
+          <div class="kec-brand-divider"></div>
+          <!-- KEC Clear Logo Wordmark -->
+          <img src="/static/img/kec_logo_clear.png" alt="Kongu Engineering College Logo" class="kec-wordmark-img">
+        </div>
+        <div class="brand-text">
+          <h2>KEC PARKSENSE</h2>
+          <p class="kec-subtext">KONGU ENGINEERING COLLEGE · SMART CAMPUS GUIDANCE &amp; AUTOMATED PARKING</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Computer Vision Engine Indicator -->
+        <div class="engine-badge">
+          <span class="pulse-dot"></span>
+          <span class="engine-title">OPENCV VISION ENGINE</span>
+          <span
+            style="font-size: 11px; color: var(--kec-green); font-weight: bold; font-family: 'Space Mono', monospace;">[ACTIVE]</span>
+        </div>
+
+        <button id="edit-layout-btn" class="dashboard-btn" onclick="enterEditMode()">Edit Layout</button>
+      </div>
+    </header>
+
+    <!-- ================= MULTI-LOT CAMPUS SECTION ================= -->
+    <div class="lots-section-header">
+      <div class="lots-section-title">
+        <span class="live-pulse-dot" style="background: var(--kec-blue); box-shadow: 0 0 0 0 rgba(0, 82, 204, 0.7);"></span>
+        <span>CAMPUS PARKING LOTS &amp; ZONES</span>
+        <span class="campus-overall-badge" id="campus-overall-stat">Connecting to campus database...</span>
+      </div>
+      <button class="add-lot-action-btn" onclick="openLotModal('add')">
+        <span style="font-size: 16px; font-weight: bold; margin-right: 4px;">+</span> Add New Lot
+      </button>
+    </div>
+
+    <div class="lots-bar" id="campus-lots-bar">
+      <div class="lot-card active">
+        <div class="lot-card-top">
+          <div class="lot-title-box">
+            <span class="lot-status-dot" style="background: var(--kec-green);"></span>
+            <span class="lot-name">Connecting to Campus Database...</span>
+          </div>
+          <div class="lot-avail-pill" style="background: var(--kec-blue-light); color: var(--kec-blue); border-color: var(--kec-blue-border);">
+            <span class="num">--</span>
+            <span class="lbl">Loading</span>
+          </div>
+        </div>
+        <div class="lot-card-mid">
+          <span class="lot-type-badge">INITIALIZING</span>
+          <span class="lot-desc">Fetching multi-lot occupancy telemetry...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= NAVIGATION TABS ================= -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('tab-guidance')">
+        Live Guidance &amp; Stream
+      </button>
+      <button class="nav-tab" onclick="switchTab('tab-gate')">
+        Campus Gate &amp; QR Pass
+      </button>
+      <button class="nav-tab" onclick="switchTab('tab-reservations')">
+        Faculty Reservations
+        <span class="nav-tab-badge" id="res-badge">0</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('tab-analytics')">
+        Campus Analytics
+      </button>
+      <button class="nav-tab" onclick="switchTab('tab-violations')">
+        Security &amp; Violations
+        <span class="nav-tab-badge" id="violation-badge">0</span>
+      </button>
+    </div>
+
+    <!-- ================= TAB 1: LIVE GUIDANCE & STREAM ================= -->
+    <div id="tab-guidance" class="tab-pane active">
+      <!-- Edit Toolbar (visible in Edit Mode only) -->
+      <div class="edit-toolbar" id="edit-toolbar">
+        <div style="font-size: 14px; color: var(--kec-navy);">
+          <strong>Layout Editor:</strong> Click &amp; drag on video to draw a slot. Right-click to delete. Choose role
+          category below.
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="save-layout-btn" class="dashboard-btn success" onclick="saveLayout()">Save Layout</button>
+          <button id="cancel-layout-btn" class="dashboard-btn secondary" onclick="exitEditMode()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Left: Video Stream -->
+        <div class="video-panel">
+          <!-- Stream Controls Toolbar -->
+          <div class="stream-toolbar">
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+              <div class="stream-status-pill">
+                <span class="live-pulse-dot" id="stream-pulse-dot"></span>
+                <span id="stream-live-label">LIVE STREAM · LOT A</span>
+                <span id="stream-fps-badge"
+                  style="background: var(--white); padding: 2px 7px; border-radius: 10px; border: 1px solid var(--kec-blue-border); font-size: 11px; color: var(--kec-blue);">30 FPS</span>
+                <span id="stream-latency-badge"
+                  style="background: var(--white); padding: 2px 7px; border-radius: 10px; border: 1px solid var(--kec-green-border); font-size: 11px; color: var(--kec-green);">0.8ms</span>
+              </div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <select id="stream-lot-select" class="form-control" style="width: auto; padding: 4px 8px; font-size: 11.5px; font-weight: 600;" onchange="switchCameraLot(this.value)">
+                  <option value="lot_a">📹 Lot A: Engineering Wing (Live)</option>
+                </select>
+                <button type="button" class="stream-btn" onclick="openCameraModal()" title="Link CCTV / RTSP / Webcam to a lot" style="background: var(--kec-blue-light); color: var(--kec-blue); border-color: var(--kec-blue-border);">
+                  📹 Link Camera
+                </button>
+              </div>
+            </div>
+            <div class="stream-btn-group">
+              <button type="button" class="stream-btn" id="stream-play-pause-btn" onclick="toggleStreamPlayPause()"
+                title="Pause or resume live video stream">
+                ⏸ Pause
+              </button>
+              <button type="button" class="stream-btn" onclick="downloadSnapshot(false)"
+                title="Download current annotated video frame">
+                📷 Snapshot
+              </button>
+              <button type="button" class="stream-btn" onclick="downloadSnapshot(true)"
+                title="Download clean unannotated raw camera snapshot">
+                🎞 Raw
+              </button>
+              <button type="button" class="stream-btn active" id="stream-path-toggle-btn"
+                onclick="toggleGuidancePath()" title="Toggle live animated trajectory path to recommended parking bay">
+                🛣️ Guidance Path
+              </button>
+              <button type="button" class="stream-btn active" id="stream-hud-toggle-btn"
+                onclick="toggleStreamSetting('show_hud')" title="Toggle top institutional HUD banner">
+                HUD
+              </button>
+              <button type="button" class="stream-btn active" id="stream-tint-toggle-btn"
+                onclick="toggleStreamSetting('show_tint')" title="Toggle translucent slot illumination">
+                Tint Glow
+              </button>
+              <button type="button" class="stream-btn" onclick="toggleVideoFullscreen()" title="Toggle Fullscreen">
+                ⛶ Fullscreen
+              </button>
+            </div>
+          </div>
+
+          <div class="video-container" id="video-container-wrap">
+            <img src="/video_feed" alt="Live Camera Video Stream" id="video-stream">
+            <canvas id="guidance-trajectory-canvas"></canvas>
+            <canvas id="edit-canvas"></canvas>
+          </div>
+          <div class="video-footer">
+            <div>
+              <span style="color: var(--text-muted); font-weight: 600;">Camera Node:</span> <strong
+                style="color: var(--kec-navy);" id="camera-node-name">KEC_LotA_Cam</strong>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <span id="active-engine-label"
+                style="font-family: 'Space Mono', monospace; font-size: 11px; color: var(--kec-blue); font-weight: bold;">[ENGINE:
+                OpenCV]</span>
+              <span
+                style="font-family: 'Space Mono', monospace; font-size: 11px; color: var(--kec-green); font-weight: bold;">●
+                STREAMING 30FPS</span>
+            </div>
+          </div>
+
+          <!-- Slot Management Drawer (Edit Mode only) -->
+          <div class="slot-editor-panel" id="slot-editor-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span
+                style="font-weight: 700; font-family: 'Oswald', sans-serif; font-size: 14px; text-transform: uppercase; color: var(--kec-navy);">Configured
+                Slots &amp; Categories</span>
+              <span id="slot-count-badge"
+                style="font-size: 11px; background: var(--kec-blue-light); padding: 2px 8px; border-radius: 12px; color: var(--kec-blue); font-weight: bold;">0</span>
+            </div>
+            <div class="slot-editor-list" id="slot-editor-list"></div>
+          </div>
+        </div>
+
+        <!-- Right: Guidance Sign & Slot Grid -->
+        <div>
+          <!-- Category Summary Pills -->
+          <div class="category-bar">
+            <div class="cat-pill">
+              <div class="cat-dot faculty"></div> Faculty: <strong id="cat-faculty-count"
+                style="color: var(--kec-blue);">--</strong>
+            </div>
+            <div class="cat-pill">
+              <div class="cat-dot student"></div> Student: <strong id="cat-student-count"
+                style="color: var(--kec-green);">--</strong>
+            </div>
+            <div class="cat-pill">
+              <div class="cat-dot visitor"></div> Visitor: <strong id="cat-visitor-count"
+                style="color: var(--kec-blue-muted);">--</strong>
+            </div>
+            <div class="cat-pill">
+              <div class="cat-dot reserved"></div> Reserved: <strong id="cat-reserved-count"
+                style="color: var(--kec-navy);">--</strong>
+            </div>
+          </div>
+
+          <!-- Digital Sign -->
+          <div class="sign">
+            <div class="sign-left">
+              <div class="P-badge">P</div>
+              <div class="sign-title">
+                <h1>Wayfinding Sign</h1>
+                <p>Lot A Live Campus Guidance</p>
+              </div>
+            </div>
+            <div class="sign-count">
+              <div class="num" id="free-count">--</div>
+              <div class="label">Spaces Free</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Turn-by-Turn Guidance Card -->
+          <div class="guidance-card" id="guidance-card">
+            <div class="guidance-header">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="guidance-beacon"></span>
+                <div>
+                  <div class="guidance-sub" id="guidance-sub-title">AI OPTIMAL WAYFINDING · GATE 9</div>
+                  <div class="guidance-main-title" id="guidance-text">Detecting active slots...</div>
+                </div>
+              </div>
+              <div id="guidance-stat-pill" class="guidance-stat-pill">
+                <span id="guidance-distance-val">-- m</span>
+                <span class="lbl">to bay</span>
+              </div>
+            </div>
+
+            <div class="guidance-steps" id="guidance-steps">
+              <div class="step-item">
+                <div class="step-dot">1</div>
+                <div class="step-content">
+                  <span class="step-title">Gate 9 Entry</span>
+                  <span class="step-desc">Enter campus west gate</span>
+                </div>
+              </div>
+              <div class="step-connector">➔</div>
+              <div class="step-item">
+                <div class="step-dot">2</div>
+                <div class="step-content">
+                  <span class="step-title">Central Drive Aisle</span>
+                  <span class="step-desc">Follow marked route</span>
+                </div>
+              </div>
+              <div class="step-connector">➔</div>
+              <div class="step-item target">
+                <div class="step-dot">🎯</div>
+                <div class="step-content">
+                  <span class="step-title" id="guidance-step3-title">Bay --</span>
+                  <span class="step-desc" id="guidance-step3-desc">Pull into parking slot</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role Filter Selector -->
+          <div class="role-filter-row">
+            <div class="role-filter-label">Slot Grid By Role</div>
+            <div class="role-pills">
+              <button class="role-btn active" onclick="filterByRole('all', this)">All</button>
+              <button class="role-btn" onclick="filterByRole('faculty', this)">Faculty</button>
+              <button class="role-btn" onclick="filterByRole('student', this)">Student</button>
+              <button class="role-btn" onclick="filterByRole('visitor', this)">Visitor</button>
+            </div>
+          </div>
+
+          <!-- Slot Grid -->
+          <div class="grid" id="slot-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 2: CAMPUS GATE & PASSES ================= -->
+    <div id="tab-gate" class="tab-pane">
+      <div class="gate-layout">
+        <!-- Vehicle Entry Check-In -->
+        <div class="card-box">
+          <div class="card-title">
+            <span>Campus Entry Check-In</span>
+          </div>
+          <form id="entry-form" onsubmit="handleGateEntry(event)">
+            <div class="form-group">
+              <label>License Plate Number *</label>
+              <input type="text" id="entry-plate" class="form-control" placeholder="e.g. TN-33-AB-1234" required
+                oninput="lookupPlate(this.value)">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Driver Role *</label>
+                <select id="entry-role" class="form-control">
+                  <option value="student">Student</option>
+                  <option value="faculty">Faculty / Staff</option>
+                  <option value="visitor">Visitor / Guest</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Roll No / Employee ID</label>
+                <input type="text" id="entry-roll" class="form-control" placeholder="e.g. 21CS042 / FAC-01">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Driver / Owner Name</label>
+              <input type="text" id="entry-name" class="form-control" placeholder="e.g. Dr. Rajesh Kumar">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Department</label>
+                <input type="text" id="entry-dept" class="form-control"
+                  placeholder="e.g. Computer Science & Engineering">
+              </div>
+              <div class="form-group">
+                <label>Specific Bay (Optional)</label>
+                <input type="text" id="entry-slot" class="form-control" placeholder="Auto-assigns closest">
+              </div>
+            </div>
+            <button type="submit" class="dashboard-btn success"
+              style="width: 100%; justify-content: center; margin-top: 10px;">
+              Authorize Entry &amp; Generate QR Pass
+            </button>
+          </form>
+        </div>
+
+        <!-- Vehicle Exit & Checkout -->
+        <div class="card-box">
+          <div class="card-title">
+            <span>Campus Exit &amp; Release Bay</span>
+          </div>
+          <form id="exit-form" onsubmit="handleGateExit(event)">
+            <div class="form-group">
+              <label>Scan Pass Token or Plate Number</label>
+              <input type="text" id="exit-query" class="form-control" placeholder="e.g. PASS-A1B2 or TN-33-AB-1234"
+                required>
+            </div>
+            <button type="submit" class="dashboard-btn" style="width: 100%; justify-content: center; margin-top: 10px;">
+              Process Exit &amp; Settle Parking
+            </button>
+          </form>
+
+          <div id="exit-result-box"
+            style="margin-top: 20px; display: none; background: var(--kec-blue-light); border: 1.5px solid var(--kec-blue-border); border-radius: 8px; padding: 16px;">
+            <h4 style="color: var(--kec-green); margin-bottom: 8px; font-family: 'Oswald', sans-serif;">Exit Receipt
+              Generated</h4>
+            <div style="font-size: 13.5px; line-height: 1.7; color: var(--kec-navy);">
+              <div>Plate Number: <strong id="receipt-plate">--</strong></div>
+              <div>Bay Released: <strong id="receipt-slot" style="color: var(--kec-blue);">--</strong></div>
+              <div>Duration: <span id="receipt-duration">--</span> mins</div>
+              <div>Fee: <strong id="receipt-fee" style="color: var(--kec-green);">$0.00</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Sessions Table -->
+      <div class="card-box" style="margin-top: 24px;">
+        <div class="card-title" style="display: flex; justify-content: space-between;">
+          <span>Currently Parked Campus Vehicles</span>
+          <button class="dashboard-btn secondary" style="font-size: 11.5px; padding: 4px 12px;"
+            onclick="loadGateSessions()">Refresh</button>
+        </div>
+        <div class="table-responsive">
+          <table class="college-table">
+            <thead>
+              <tr>
+                <th>Pass Token</th>
+                <th>Plate Number</th>
+                <th>Role</th>
+                <th>Assigned Bay</th>
+                <th>Entry Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sessions-table-body">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 18px;">Loading active
+                  sessions...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 3: RESERVATIONS ================= -->
+    <div id="tab-reservations" class="tab-pane">
+      <div class="gate-layout">
+        <!-- Create Reservation Form -->
+        <div class="card-box">
+          <div class="card-title">
+            <span>Reserve Bay for Faculty / VIP Guest</span>
+          </div>
+          <form id="reservation-form" onsubmit="handleCreateReservation(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Campus Parking Lot *</label>
+                <select id="res-lot-select" class="form-control" onchange="onReservationLotChange(this.value)" required>
+                  <!-- Populated dynamically with campus lots: Lot A, Lot B, Lot C -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Slot ID / Bay *</label>
+                <div style="display: flex; gap: 6px;">
+                  <select id="res-slot-dropdown" class="form-control" style="flex: 1;" onchange="onReservationSlotDropdownChange(this.value)">
+                    <option value="">-- Choose Slot --</option>
+                  </select>
+                  <input type="text" id="res-slot" class="form-control" style="flex: 1;" placeholder="e.g. S1 or S2" required>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Reserved For *</label>
+                <input type="text" id="res-for" class="form-control" placeholder="e.g. Dr. Rajesh Kumar (HOD)" required>
+              </div>
+              <div class="form-group">
+                <label>Role *</label>
+                <select id="res-role" class="form-control">
+                  <option value="faculty">Faculty Member</option>
+                  <option value="visitor">Guest Speaker / VIP Guest</option>
+                  <option value="staff">College Staff</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Duration of Parking *</label>
+                <select id="res-duration" class="form-control" onchange="toggleCustomDuration(this.value)">
+                  <option value="0.5">30 Minutes</option>
+                  <option value="1">1 Hour</option>
+                  <option value="2">2 Hours</option>
+                  <option value="3">3 Hours</option>
+                  <option value="4" selected>4 Hours (Half Day)</option>
+                  <option value="6">6 Hours</option>
+                  <option value="8">8 Hours (Full Working Day)</option>
+                  <option value="12">12 Hours</option>
+                  <option value="24">24 Hours (Full Day VIP)</option>
+                  <option value="custom">Custom Duration...</option>
+                </select>
+                <input type="number" id="res-custom-duration" class="form-control"
+                  placeholder="Enter duration in hours (e.g. 5)" min="0.5" step="0.5"
+                  style="display: none; margin-top: 6px;">
+              </div>
+              <div class="form-group">
+                <label>Vehicle Plate (Optional)</label>
+                <input type="text" id="res-plate" class="form-control" placeholder="e.g. TN-33-AB-1234">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Purpose / Event Notes</label>
+              <input type="text" id="res-notes" class="form-control"
+                placeholder="e.g. Academic Council Meeting 10 AM - 1 PM">
+            </div>
+            <button type="submit" class="dashboard-btn" style="width: 100%; justify-content: center; margin-top: 10px;">
+              Confirm Slot Reservation
+            </button>
+          </form>
+        </div>
+
+        <!-- Active Reservations List -->
+        <div class="card-box">
+          <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <span>Active Campus Reservations</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <select id="res-filter-lot" class="form-control" style="width: auto; padding: 3px 8px; font-size: 11.5px; font-weight: 600;" onchange="loadReservations(this.value)">
+                <option value="">All Campus Lots</option>
+              </select>
+              <button type="button" class="dashboard-btn secondary" style="font-size: 11px; padding: 4px 10px;" onclick="loadReservations()">Refresh</button>
+            </div>
+          </div>
+          <div id="reservations-list-container">
+            <div style="color: var(--text-muted); text-align: center; padding: 20px;">Loading reservations...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 4: CAMPUS ANALYTICS ================= -->
+    <div id="tab-analytics" class="tab-pane">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="lbl">Campus Utilization</div>
+          <div class="val" id="kpi-utilization">64%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">Peak Rush Window</div>
+          <div class="val" style="font-size: 18px;" id="kpi-peak">09:00 - 10:00 AM</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">Avg Parking Duration</div>
+          <div class="val" id="kpi-duration">115m</div>
+        </div>
+        <div class="kpi-card">
+          <div class="lbl">Daily Turnover Rate</div>
+          <div class="val" id="kpi-turnover">2.4 cars/bay</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="analytics-grid">
+        <div class="card-box">
+          <div class="card-title">
+            <span>Campus Rush-Hour &amp; Hourly Arrival Curve</span>
+          </div>
+          <div style="height: 280px;">
+            <canvas id="rushHourChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-title">
+            <span>Vehicles By Role Breakdown</span>
+          </div>
+          <div style="height: 280px; position: relative;">
+            <canvas id="roleDonutChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 5: VIOLATIONS ================= -->
+    <div id="tab-violations" class="tab-pane">
+      <div class="card-box">
+        <div class="card-title" style="display: flex; justify-content: space-between;">
+          <span>Campus Parking Security &amp; Bay Monitoring</span>
+          <button class="dashboard-btn secondary" style="font-size: 11px;" onclick="reportQuickViolation()">+ Log
+            Violation</button>
+        </div>
+        <div id="violations-container">
+          <div style="color: var(--text-muted); text-align: center; padding: 20px;">Loading violations...</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Kongu Engineering College (Autonomous), Perundurai, Erode - 638 060, Tamil Nadu · NAAC 'A++' Accredited · KEC
+      ParkSense Smart Campus Parking System
+    </footer>
+  </div>
+
+  <!-- ================= DIGITAL PARKING PASS MODAL ================= -->
+  <div class="modal-backdrop" id="pass-modal">
+    <div class="pass-slip">
+      <div class="pass-header">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px;">
+          <img src="/static/img/kec_official_crest.png" alt="KEC Crest" style="height: 52px; width: auto;">
+          <img src="/static/img/kec_logo_clear.png" alt="Kongu Engineering College" style="height: 38px; width: auto;">
+        </div>
+        <h3 style="color: var(--kec-navy); font-size: 20px; font-family: 'Oswald', sans-serif;">KEC CAMPUS PARKING PASS
+        </h3>
+        <p style="color: var(--text-muted); font-size: 10.5px;">KONGU ENGINEERING COLLEGE (AUTONOMOUS) · PERUNDURAI</p>
+      </div>
+      <div class="pass-slot-banner">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--kec-blue-border);">
+          Assigned Bay</div>
+        <div class="slot-num" id="modal-slot">S1</div>
+      </div>
+      <div class="pass-details">
+        <div class="pass-row">
+          <span class="key">Token ID:</span>
+          <span class="val" id="modal-token">PASS-XXXX</span>
+        </div>
+        <div class="pass-row">
+          <span class="key">Vehicle Plate:</span>
+          <span class="val" id="modal-plate">TN-33-AB-1234</span>
+        </div>
+        <div class="pass-row">
+          <span class="key">Driver / Roll ID:</span>
+          <span class="val" id="modal-driver">Dr. Rajesh Kumar</span>
+        </div>
+        <div class="pass-row">
+          <span class="key">Role:</span>
+          <span class="val" id="modal-role" style="text-transform: uppercase;">FACULTY</span>
+        </div>
+        <div class="pass-row">
+          <span class="key">Entry Time:</span>
+          <span class="val" id="modal-time">2026-09-28 09:30</span>
+        </div>
+      </div>
+      <div class="pass-qr-box">
+        <svg width="120" height="120" viewBox="0 0 100 100" fill="#002855">
+          <rect width="100" height="100" fill="#ffffff" />
+          <rect x="10" y="10" width="25" height="25" fill="#002855" />
+          <rect x="15" y="15" width="15" height="15" fill="#ffffff" />
+          <rect x="19" y="19" width="7" height="7" fill="#002855" />
+          <rect x="65" y="10" width="25" height="25" fill="#002855" />
+          <rect x="70" y="15" width="15" height="15" fill="#ffffff" />
+          <rect x="74" y="19" width="7" height="7" fill="#002855" />
+          <rect x="10" y="65" width="25" height="25" fill="#002855" />
+          <rect x="15" y="70" width="15" height="15" fill="#ffffff" />
+          <rect x="19" y="74" width="7" height="7" fill="#002855" />
+          <rect x="42" y="15" width="6" height="6" fill="#002855" />
+          <rect x="52" y="25" width="6" height="6" fill="#002855" />
+          <rect x="42" y="42" width="16" height="16" fill="#002855" />
+          <rect x="65" y="45" width="8" height="8" fill="#002855" />
+          <rect x="80" y="60" width="10" height="10" fill="#002855" />
+          <rect x="42" y="70" width="10" height="10" fill="#002855" />
+          <rect x="65" y="75" width="14" height="14" fill="#002855" />
+        </svg>
+        <div
+          style="font-size: 11px; color: var(--kec-navy); margin-top: 6px; font-family: 'Space Mono', monospace; font-weight: bold;">
+          Scan at Exit Gate</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="dashboard-btn" style="flex: 1; justify-content: center;" onclick="window.print()">Print
+          Pass</button>
+        <button class="dashboard-btn secondary" style="flex: 1; justify-content: center;"
+          onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT LOT MODAL ================= -->
+  <div class="modal-backdrop" id="lot-modal">
+    <div class="lot-modal-card">
+      <div class="lot-modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--kec-blue); font-size: 18px; font-weight: bold;">●</span>
+          <h3 id="lot-modal-title"
+            style="font-family: 'Oswald', sans-serif; font-size: 20px; text-transform: uppercase; color: var(--kec-navy);">
+            Add New Campus Lot</h3>
+        </div>
+        <button type="button" class="modal-close-x" onclick="closeLotModal()">&times;</button>
+      </div>
+
+      <form id="lot-form" onsubmit="handleSaveLot(event)">
+        <input type="hidden" id="lot-form-id">
+        <input type="hidden" id="lot-form-is-live">
+
+        <div class="form-group">
+          <label>Lot Name *</label>
+          <input type="text" id="lot-form-name" class="form-control"
+            placeholder="e.g. Lot D: Science &amp; BioTech Wing" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Facility Type *</label>
+            <select id="lot-form-type" class="form-control" required>
+              <option value="Car Parking">Car Parking</option>
+              <option value="Car Parking (Overflow)">Car Parking (Overflow)</option>
+              <option value="Two-Wheeler Shed">Two-Wheeler Shed</option>
+              <option value="EV Charging &amp; Handicap">EV Charging &amp; Handicap</option>
+              <option value="Faculty &amp; Staff Bay">Faculty &amp; Staff Bay</option>
+              <option value="VIP / Visitor Lot">VIP / Visitor Lot</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Operational Status *</label>
+            <select id="lot-form-status" class="form-control" required>
+              <option value="active">Active (Standard)</option>
+              <option value="live">Live Camera</option>
+              <option value="maintenance">Under Maintenance</option>
+              <option value="closed">Temporarily Closed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Capacity (Spaces) *</label>
+            <input type="number" id="lot-form-capacity" class="form-control" min="1" max="2000" placeholder="e.g. 50"
+              required>
+          </div>
+          <div class="form-group" id="lot-form-free-container">
+            <label id="lot-form-free-label">Available / Free Spaces *</label>
+            <input type="number" id="lot-form-free" class="form-control" min="0" max="2000" placeholder="e.g. 20"
+              required>
+            <div id="lot-form-live-note"
+              style="display: none; font-size: 11px; color: var(--kec-blue); margin-top: 4px; font-weight: bold;">
+              Detected in real-time from AI camera feed.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Location / Gate Description</label>
+          <input type="text" id="lot-form-desc" class="form-control"
+            placeholder="e.g. East gate entrance, near Department of Biotechnology">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px; align-items: center;">
+          <button type="button" id="lot-form-delete-btn" class="dashboard-btn secondary"
+            style="color: var(--kec-navy); border-color: var(--border-light); display: none;"
+            onclick="handleDeleteLot()">
+            Delete Lot
+          </button>
+          <div style="flex: 1;"></div>
+          <button type="button" class="dashboard-btn secondary" onclick="closeLotModal()">Cancel</button>
+          <button type="submit" class="dashboard-btn success" id="lot-form-save-btn">Save Lot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= LINK CCTV CAMERA MODAL ================= -->
+  <div class="modal-backdrop" id="camera-modal">
+    <div class="lot-modal-card" style="max-width: 580px;">
+      <div class="lot-modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--kec-green); font-size: 18px; font-weight: bold;">●</span>
+          <h3 style="font-family: 'Oswald', sans-serif; font-size: 20px; text-transform: uppercase; color: var(--kec-navy);">
+            Link Live CCTV Camera to Lot
+          </h3>
+        </div>
+        <button type="button" class="modal-close-x" onclick="closeCameraModal()">&times;</button>
+      </div>
+
+      <form id="camera-link-form" onsubmit="handleSaveCameraLink(event)">
+        <div class="form-group">
+          <label>Select Campus Lot *</label>
+          <select id="camera-modal-lot-select" class="form-control" onchange="onCameraModalLotChange(this.value)" required>
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Camera Type Presets (Click to autofill sample format)</label>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+            <button type="button" class="stream-btn" onclick="applyCameraPreset('hikvision')">Hikvision/Dahua RTSP</button>
+            <button type="button" class="stream-btn" onclick="applyCameraPreset('tapo')">TP-Link Tapo RTSP</button>
+            <button type="button" class="stream-btn" onclick="applyCameraPreset('phone')">Smartphone IP Webcam</button>
+            <button type="button" class="stream-btn" onclick="applyCameraPreset('webcam')">USB Webcam (0)</button>
+            <button type="button" class="stream-btn" onclick="applyCameraPreset('video')">Demo MP4 File</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Camera Connection URL / Device Index *</label>
+          <input type="text" id="camera-modal-source" class="form-control" style="font-family: 'Space Mono', monospace; font-size: 12.5px;"
+            placeholder="rtsp://admin:password@192.168.1.64:554/stream1 or 0 or http://..." required>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+            Enter an RTSP stream URL, HTTP/MJPEG camera URL, local video file path (.mp4), or device index (0 for USB/webcam).
+          </div>
+        </div>
+
+        <!-- Connection Test Feedback Box -->
+        <div id="camera-test-feedback" style="display: none; padding: 10px 14px; border-radius: 6px; font-size: 12px; margin-bottom: 14px; font-weight: 500;"></div>
+
+        <div style="display: flex; gap: 10px; margin-top: 18px; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="dashboard-btn secondary" style="border-color: var(--kec-blue-border); color: var(--kec-blue);" onclick="handleTestCameraConnection()">
+            ⚡ Test Connection
+          </button>
+          <button type="button" id="camera-modal-unlink-btn" class="dashboard-btn secondary" style="color: #dc2626; border-color: #fca5a5;" onclick="handleUnlinkCamera()">
+            Unlink Camera
+          </button>
+          <div style="flex: 1;"></div>
+          <button type="button" class="dashboard-btn secondary" onclick="closeCameraModal()">Cancel</button>
+          <button type="submit" class="dashboard-btn success" id="camera-modal-save-btn">Save &amp; Activate Camera</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentRoleFilter = "all";
+    let isEditMode = false;
+    let slotsData = [];
+    let selectedSlotIndex = -1;
+    let drawing = false;
+    let startX, startY;
+    let refreshTimer = null;
+    let rushChart = null;
+    let roleChart = null;
+
+    // --- Tab Navigation ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+
+      const btn = Array.from(document.querySelectorAll('.nav-tab')).find(b => b.getAttribute('onclick')?.includes(tabId));
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'tab-gate') {
+        loadGateSessions();
+      } else if (tabId === 'tab-reservations') {
+        loadReservations();
+      } else if (tabId === 'tab-analytics') {
+        loadAnalytics();
+      } else if (tabId === 'tab-violations') {
+        loadViolations();
+      }
+    }
+
+    // --- Multi-Lot Campus State & Handlers ---
+    let cachedLots = [];
+    let currentSelectedLot = 'lot_a';
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    async function loadCampusLots() {
+      try {
+        const res = await fetch('/api/lots');
+        const data = await res.json();
+        if (data && data.lots) {
+          cachedLots = data.lots;
+          renderCampusLots(data.lots, data.campus_summary);
+          populateReservationLotOptions(data.lots);
+        }
+      } catch (err) {
+        console.error("Failed to load campus lots:", err);
+      }
+    }
+
+    function renderCampusLots(lots, summary) {
+      const container = document.getElementById('campus-lots-bar');
+      if (!container) return;
+
+      if (summary && document.getElementById('campus-overall-stat')) {
+        document.getElementById('campus-overall-stat').textContent =
+          `Campus Total: ${summary.total_free} / ${summary.total_capacity} Free (${summary.overall_occupancy_pct}% Full)`;
+      }
+
+      container.innerHTML = lots.map(lot => {
+        const isActive = (lot.id === currentSelectedLot);
+        let statusDotColor = 'var(--kec-green)';
+        let statusText = 'Operational';
+        if (lot.status === 'live') { statusDotColor = 'var(--kec-green)'; statusText = 'Live AI Stream'; }
+        else if (lot.status === 'active') { statusDotColor = 'var(--kec-blue)'; statusText = 'Active Zone'; }
+        else if (lot.status === 'maintenance') { statusDotColor = 'var(--kec-navy)'; statusText = 'Maintenance'; }
+        else if (lot.status === 'closed') { statusDotColor = 'var(--text-muted)'; statusText = 'Closed'; }
+
+        const numIdAttr = (lot.id === 'lot_a') ? 'id="lot-a-free"' : '';
+        const total = Math.max(1, parseInt(lot.total, 10) || 1);
+        const free = Math.max(0, parseInt(lot.free, 10) || 0);
+        const isLiveCam = lot.is_live || Boolean(lot.camera_source);
+
+        // Strict institutional palette (Green / Blue / Red) - No Orange
+        let pillBg = 'var(--kec-green-light)';
+        let pillColor = 'var(--kec-green)';
+        let pillBorder = 'var(--kec-green-border)';
+
+        if (free === 0) {
+          pillBg = '#fee2e2';
+          pillColor = '#dc2626';
+          pillBorder = '#fca5a5';
+        } else if (!isLiveCam) {
+          pillBg = 'var(--kec-blue-light)';
+          pillColor = 'var(--kec-blue)';
+          pillBorder = 'var(--kec-blue-border)';
+        }
+
+        return `
+      <div class="lot-card ${isActive ? 'active' : ''}" onclick="switchLot('${escapeHtml(lot.id)}')">
+        <div class="lot-card-top">
+          <div class="lot-title-box">
+            <span class="lot-status-dot" style="background: ${statusDotColor};" title="${statusText}"></span>
+            <span class="lot-name" title="${escapeHtml(lot.name)}">${escapeHtml(lot.name)}</span>
+          </div>
+          <div class="lot-avail-pill" style="background: ${pillBg}; color: ${pillColor}; border-color: ${pillBorder};">
+            <span class="num" ${numIdAttr}>${free}</span>
+            <span class="lbl">/ ${total} Free</span>
+          </div>
+        </div>
+
+        <div class="lot-card-mid">
+          <span class="lot-type-badge">${escapeHtml(lot.type)}</span>
+          <span class="lot-desc" title="${escapeHtml(lot.description || '')}">${escapeHtml(lot.description || 'Campus Parking Zone')}</span>
+        </div>
+
+        <div class="lot-card-footer">
+          <div class="lot-cam-indicator ${isLiveCam ? 'live' : 'offline'}">
+            ${isLiveCam ? '<span class="cam-dot live"></span> AI Cam Active' : '<span class="cam-dot off"></span> Manual Zone'}
+          </div>
+          <div class="lot-actions">
+            <button type="button" class="lot-btn-cam" title="Link or Configure Camera for ${escapeHtml(lot.name)}" onclick="event.stopPropagation(); openCameraModal('${escapeHtml(lot.id)}')">
+              📹 Cam
+            </button>
+            <button type="button" class="lot-btn-edit" title="Edit ${escapeHtml(lot.name)}" onclick="event.stopPropagation(); openLotModal('edit', '${escapeHtml(lot.id)}')">
+              ✏️ Edit
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+      }).join('');
+    }
+
+    function switchLot(lotId) {
+      currentSelectedLot = lotId;
+      document.querySelectorAll('.lot-card').forEach(c => c.classList.remove('active'));
+      const card = Array.from(document.querySelectorAll('.lot-card')).find(c => c.getAttribute('onclick')?.includes(lotId));
+      if (card) card.classList.add('active');
+
+      // Switch live camera feed to this lot and switch to Live Guidance tab
+      switchCameraLot(lotId);
+      switchTab('tab-guidance');
+    }
+
+    function openLotModal(mode, lotId = null) {
+      const modal = document.getElementById('lot-modal');
+      const title = document.getElementById('lot-modal-title');
+      const saveBtn = document.getElementById('lot-form-save-btn');
+      const deleteBtn = document.getElementById('lot-form-delete-btn');
+      const freeInput = document.getElementById('lot-form-free');
+      const freeNote = document.getElementById('lot-form-live-note');
+
+      if (mode === 'add') {
+        title.textContent = "Add New Campus Lot";
+        saveBtn.textContent = "Save Lot";
+        document.getElementById('lot-form').reset();
+        document.getElementById('lot-form-id').value = "";
+        document.getElementById('lot-form-is-live').value = "0";
+        freeInput.readOnly = false;
+        freeInput.required = true;
+        freeNote.style.display = "none";
+        deleteBtn.style.display = "none";
+      } else if (mode === 'edit') {
+        const lot = cachedLots.find(l => l.id === lotId);
+        if (!lot) return;
+
+        title.textContent = `Edit Lot: ${lot.name}`;
+        saveBtn.textContent = "Save Changes";
+        document.getElementById('lot-form-id').value = lot.id;
+        document.getElementById('lot-form-is-live').value = lot.is_live ? "1" : "0";
+        document.getElementById('lot-form-name').value = lot.name;
+        document.getElementById('lot-form-type').value = lot.type;
+        document.getElementById('lot-form-status').value = lot.status;
+        document.getElementById('lot-form-capacity').value = lot.total;
+        document.getElementById('lot-form-free').value = lot.free;
+        document.getElementById('lot-form-desc').value = lot.description || "";
+
+        if (lot.is_live) {
+          freeInput.readOnly = true;
+          freeNote.style.display = "block";
+          deleteBtn.style.display = "none";
+        } else {
+          freeInput.readOnly = false;
+          freeNote.style.display = "none";
+          deleteBtn.style.display = "block";
+        }
+      }
+
+      modal.classList.add('show');
+    }
+
+    function closeLotModal() {
+      document.getElementById('lot-modal').classList.remove('show');
+    }
+
+    async function handleSaveLot(e) {
+      e.preventDefault();
+      const lotId = document.getElementById('lot-form-id').value.trim();
+      const payload = {
+        name: document.getElementById('lot-form-name').value.trim(),
+        lot_type: document.getElementById('lot-form-type').value,
+        status: document.getElementById('lot-form-status').value,
+        total_capacity: parseInt(document.getElementById('lot-form-capacity').value, 10) || 50,
+        free_spaces: parseInt(document.getElementById('lot-form-free').value, 10) || 0,
+        description: document.getElementById('lot-form-desc').value.trim()
+      };
+
+      const url = lotId ? `/api/lots/${encodeURIComponent(lotId)}` : '/api/lots';
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          closeLotModal();
+          await loadCampusLots();
+        } else {
+          alert(data.message || "Failed to save lot");
+        }
+      } catch (err) {
+        console.error("Save lot error:", err);
+        alert("Network error while saving lot.");
+      }
+    }
+
+    async function handleDeleteLot() {
+      const lotId = document.getElementById('lot-form-id').value.trim();
+      if (!lotId) return;
+
+      const lot = cachedLots.find(l => l.id === lotId);
+      const lotName = lot ? lot.name : lotId;
+      if (!confirm(`Are you sure you want to delete '${lotName}' from the campus system?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/lots/${encodeURIComponent(lotId)}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          closeLotModal();
+          if (currentSelectedLot === lotId) currentSelectedLot = 'lot_a';
+          await loadCampusLots();
+        } else {
+          alert(data.message || "Failed to delete lot");
+        }
+      } catch (err) {
+        console.error("Delete lot error:", err);
+        alert("Network error while deleting lot.");
+      }
+    }
+
+    // --- Role Filter ---
+    function filterByRole(role, btn) {
+      currentRoleFilter = role;
+      document.querySelectorAll('.role-pills .role-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      fetchStatus();
+    }
+
+    // --- Multi-Lot Camera & Stream Management ---
+    let currentActiveLot = 'lot_a';
+    let cachedLotsList = [];
+
+    function switchCameraLot(lotId) {
+      if (!lotId) return;
+      currentActiveLot = lotId;
+      const videoImg = document.getElementById('video-stream');
+      if (videoImg) {
+        videoImg.src = `/video_feed/${encodeURIComponent(lotId)}?t=${Date.now()}`;
+      }
+      const select = document.getElementById('stream-lot-select');
+      if (select) select.value = lotId;
+      const nodeLabel = document.getElementById('camera-node-name');
+      if (nodeLabel) nodeLabel.textContent = `Cam_${lotId.toUpperCase()}`;
+      fetchStatus();
+    }
+
+    function openCameraModal(targetLotId) {
+      const lotToSelect = targetLotId || currentActiveLot || 'lot_a';
+      const lotSelect = document.getElementById('camera-modal-lot-select');
+      if (lotSelect && cachedLotsList && cachedLotsList.length > 0) {
+        lotSelect.innerHTML = cachedLotsList.map(l => `
+          <option value="${escapeHtml(l.id || l.lot_id)}">${escapeHtml(l.name || l.lot_name)} (${l.is_live ? '● Live Camera' : 'Offline / Unconfigured'})</option>
+        `).join('');
+        lotSelect.value = lotToSelect;
+      }
+      onCameraModalLotChange(lotToSelect);
+      const fb = document.getElementById('camera-test-feedback');
+      if (fb) fb.style.display = 'none';
+      document.getElementById('camera-modal').style.display = 'flex';
+    }
+
+    function closeCameraModal() {
+      document.getElementById('camera-modal').style.display = 'none';
+    }
+
+    function onCameraModalLotChange(lotId) {
+      const lotObj = cachedLotsList.find(l => (l.id || l.lot_id) === lotId);
+      const srcInput = document.getElementById('camera-modal-source');
+      const unlinkBtn = document.getElementById('camera-modal-unlink-btn');
+      if (srcInput) {
+        srcInput.value = (lotObj && lotObj.camera_source) ? lotObj.camera_source : '';
+      }
+      if (unlinkBtn) {
+        unlinkBtn.style.display = (lotObj && lotObj.camera_source && lotId !== 'lot_a') ? 'inline-flex' : 'none';
+      }
+    }
+
+    function applyCameraPreset(preset) {
+      const input = document.getElementById('camera-modal-source');
+      if (!input) return;
+      if (preset === 'hikvision') {
+        input.value = "rtsp://admin:password@192.168.1.64:554/Streaming/Channels/101";
+      } else if (preset === 'tapo') {
+        input.value = "rtsp://admin:password@192.168.1.64:554/stream1";
+      } else if (preset === 'phone') {
+        input.value = "http://192.168.1.15:8080/video";
+      } else if (preset === 'webcam') {
+        input.value = "0";
+      } else if (preset === 'video') {
+        input.value = "c:\\Users\\mukes\\Downloads\\carPark.mp4";
+      }
+    }
+
+    async function handleTestCameraConnection() {
+      const src = document.getElementById('camera-modal-source').value.trim();
+      const fb = document.getElementById('camera-test-feedback');
+      if (!src) {
+        alert("Please enter a camera connection URL or index first.");
+        return;
+      }
+      if (fb) {
+        fb.style.display = 'block';
+        fb.style.background = 'var(--kec-blue-light)';
+        fb.style.color = 'var(--kec-blue)';
+        fb.style.border = '1px solid var(--kec-blue-border)';
+        fb.innerHTML = 'Connecting to camera stream... Please wait 2 seconds.';
+      }
+
+      try {
+        const res = await fetch('/api/camera/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ camera_source: src })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          fb.style.background = '#e6f7ef';
+          fb.style.color = '#008751';
+          fb.style.border = '1px solid #86e2b6';
+          fb.innerHTML = `<strong>✔ Connection Verified!</strong> ${escapeHtml(data.message)}`;
+        } else {
+          fb.style.background = '#fee2e2';
+          fb.style.color = '#dc2626';
+          fb.style.border = '1px solid #fca5a5';
+          fb.innerHTML = `<strong>✖ Connection Failed:</strong> ${escapeHtml(data.message)}`;
+        }
+      } catch (err) {
+        fb.style.background = '#fee2e2';
+        fb.style.color = '#dc2626';
+        fb.style.border = '1px solid #fca5a5';
+        fb.innerHTML = `<strong>✖ Error:</strong> Server connection failed.`;
+      }
+    }
+
+    async function handleSaveCameraLink(event) {
+      event.preventDefault();
+      const lotId = document.getElementById('camera-modal-lot-select').value;
+      const src = document.getElementById('camera-modal-source').value.trim();
+      const saveBtn = document.getElementById('camera-modal-save-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Linking...";
+
+      try {
+        const res = await fetch('/api/camera/link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lot_id: lotId, camera_source: src })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          closeCameraModal();
+          switchCameraLot(lotId);
+          await loadCampusLots();
+          alert(data.message);
+        } else {
+          alert("Error: " + data.message);
+        }
+      } catch (err) {
+        alert("Network error linking camera.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save & Activate Camera";
+      }
+    }
+
+    async function handleUnlinkCamera() {
+      const lotId = document.getElementById('camera-modal-lot-select').value;
+      if (!confirm(`Unlink camera from lot ${lotId}?`)) return;
+      try {
+        const res = await fetch('/api/camera/link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lot_id: lotId, camera_source: "" })
+        });
+        const data = await res.json();
+        closeCameraModal();
+        switchCameraLot('lot_a');
+        await loadCampusLots();
+      } catch (err) {
+        alert("Network error unlinking camera.");
+      }
+    }
+
+    // --- Stream Controls & Snapshot Handlers ---
+    let isStreamPaused = false;
+    let streamOverlayConfig = {
+      show_hud: true,
+      show_boxes: true,
+      show_labels: true,
+      show_density: true,
+      show_tint: true
+    };
+
+    function toggleStreamPlayPause() {
+      const img = document.getElementById('video-stream');
+      const btn = document.getElementById('stream-play-pause-btn');
+      const dot = document.getElementById('stream-pulse-dot');
+      const label = document.getElementById('stream-live-label');
+
+      if (!isStreamPaused) {
+        img.src = "";
+        isStreamPaused = true;
+        if (btn) {
+          btn.innerHTML = "▶ Resume";
+          btn.classList.add("active");
+        }
+        if (dot) dot.style.background = "#94a3b8";
+        if (label) label.textContent = "STREAM PAUSED";
+      } else {
+        img.src = `/video_feed/${encodeURIComponent(currentActiveLot)}?t=${Date.now()}`;
+        isStreamPaused = false;
+        if (btn) {
+          btn.innerHTML = "⏸ Pause";
+          btn.classList.remove("active");
+        }
+        if (dot) dot.style.background = "#10b981";
+        if (label) label.textContent = `LIVE STREAM · ${currentActiveLot.toUpperCase()}`;
+      }
+    }
+
+    function downloadSnapshot(clean = false) {
+      const url = clean ? `/api/stream/snapshot/${encodeURIComponent(currentActiveLot)}?clean=1` : `/api/stream/snapshot/${encodeURIComponent(currentActiveLot)}`;
+      const a = document.createElement("a");
+      a.href = url + (url.includes("?") ? "&" : "?") + "t=" + new Date().getTime();
+      a.download = clean ? `kec_${currentActiveLot}_raw.jpg` : `kec_${currentActiveLot}_snapshot.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function toggleStreamSetting(settingKey) {
+      streamOverlayConfig[settingKey] = !streamOverlayConfig[settingKey];
+      try {
+        const res = await fetch(`/api/stream/config?lot=${encodeURIComponent(currentActiveLot)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(streamOverlayConfig)
+        });
+        const data = await res.json();
+        if (data && data.config) {
+          streamOverlayConfig = data.config;
+          updateStreamButtonsUI();
+        }
+      } catch (err) {
+        console.error("Failed to update stream config:", err);
+      }
+    }
+
+    function updateStreamButtonsUI() {
+      const hudBtn = document.getElementById('stream-hud-toggle-btn');
+      const tintBtn = document.getElementById('stream-tint-toggle-btn');
+      if (hudBtn) {
+        if (streamOverlayConfig.show_hud) hudBtn.classList.add('active');
+        else hudBtn.classList.remove('active');
+      }
+      if (tintBtn) {
+        if (streamOverlayConfig.show_tint) tintBtn.classList.add('active');
+        else tintBtn.classList.remove('active');
+      }
+    }
+
+    function toggleVideoFullscreen() {
+      const container = document.getElementById('video-container-wrap');
+      if (!document.fullscreenElement) {
+        if (container.requestFullscreen) container.requestFullscreen();
+        else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    // --- Main Status Poller ---
+    async function fetchStatus() {
+      if (isEditMode) return;
+      try {
+        const res = await fetch(`/api/status?lot=${encodeURIComponent(currentActiveLot)}&role=${encodeURIComponent(currentRoleFilter)}`);
+        const data = await res.json();
+
+        // Update active lot title & labels
+        if (data.lot_name) {
+          const streamLabel = document.getElementById('stream-live-label');
+          if (streamLabel) streamLabel.textContent = `LIVE STREAM · ${data.lot_name.toUpperCase()}`;
+          const camNode = document.getElementById('camera-node-name');
+          if (camNode) camNode.textContent = `Cam_${data.active_lot?.toUpperCase() || 'NODE'}`;
+        }
+
+        // Populate lot select dropdown if available
+        if (data.all_cameras && data.all_cameras.length > 0) {
+          cachedLotsList = data.all_cameras;
+          const select = document.getElementById('stream-lot-select');
+          if (select) {
+            const currentVal = select.value || currentActiveLot;
+            select.innerHTML = data.all_cameras.map(c => `
+              <option value="${escapeHtml(c.lot_id)}" ${c.lot_id === currentActiveLot ? 'selected' : ''}>
+                📹 ${escapeHtml(c.lot_name)} (${c.is_live ? '● Live' : 'Offline'})
+              </option>
+            `).join('');
+            select.value = currentActiveLot;
+          }
+        }
+
+        // Guidance Sign
+        document.getElementById('free-count').textContent = data.guidance.free_count;
+        const lotAFree = document.getElementById('lot-a-free');
+        if (lotAFree) lotAFree.textContent = data.guidance.free_count;
+
+        // Wayfinding & Animated Path Updates
+        currentGuidanceSlots = data.slots || [];
+        currentRecommendedSlot = data.guidance ? data.guidance.recommended_slot : null;
+        updateGuidanceDisplay();
+
+        // Category Counts
+        if (data.category_counts) {
+          document.getElementById('cat-faculty-count').textContent = `${data.category_counts.faculty?.free || 0} / ${data.category_counts.faculty?.total || 0}`;
+          document.getElementById('cat-student-count').textContent = `${data.category_counts.student?.free || 0} / ${data.category_counts.student?.total || 0}`;
+          document.getElementById('cat-visitor-count').textContent = `${data.category_counts.visitor?.free || 0} / ${data.category_counts.visitor?.total || 0}`;
+          document.getElementById('cat-reserved-count').textContent = `${data.active_reservations_count || 0}`;
+        }
+
+        // Badges
+        document.getElementById('res-badge').textContent = data.active_reservations_count || 0;
+        document.getElementById('violation-badge').textContent = data.violations_count || 0;
+
+        // Active Engine Label & Stream Live Metrics
+        if (data.engine) {
+          const label = document.getElementById('active-engine-label');
+          if (label) label.textContent = `[ENGINE: OpenCV Integral ${data.engine.last_inference_ms}ms]`;
+          const fpsBadge = document.getElementById('stream-fps-badge');
+          if (fpsBadge && data.engine.fps) fpsBadge.textContent = `${data.engine.fps} FPS`;
+          const latencyBadge = document.getElementById('stream-latency-badge');
+          if (latencyBadge && data.engine.last_inference_ms) latencyBadge.textContent = `${data.engine.last_inference_ms}ms`;
+        }
+
+        // Slot Grid
+        renderSlotGrid(data.slots, data.guidance.recommended_slot);
+
+      } catch (err) {
+        console.error("fetchStatus error:", err);
+      }
+    }
+
+    function renderSlotGrid(slots, recommendedSlot) {
+      const container = document.getElementById('slot-grid');
+      if (!container) return;
+
+      const filtered = slots.filter(s => currentRoleFilter === 'all' || s.category === currentRoleFilter);
+      const activeTarget = userSelectedGuidedSlot || recommendedSlot;
+
+      container.innerHTML = filtered.map(s => {
+        const isTarget = (s.name === activeTarget);
+        const isRec = (s.name === recommendedSlot);
+        const catClass = s.category || 'student';
+        const state = s.state; // free, occupied, reserved
+
+        return `
+      <div class="slot ${state} ${isTarget ? 'target-routed' : (isRec ? 'recommended' : '')}" onclick="setGuidanceTarget('${escapeHtml(s.name)}')" title="Click to display live animated trajectory to bay ${escapeHtml(s.name)}">
+        <div class="code">${escapeHtml(s.name)}</div>
+        <div class="slot-cat-badge">${escapeHtml(catClass)}</div>
+        <div class="state">${escapeHtml(state)}</div>
+        <div class="dot"></div>
+        <div class="slot-nav-tag ${isTarget ? 'active' : ''}">
+          ${isTarget ? '🎯 ACTIVE ROUTE' : (isRec ? '★ RECOMMENDED' : 'GUIDE ➔')}
+        </div>
+        <div style="margin-top: 4px;">
+          <span onclick="event.stopPropagation(); quickReserve('${escapeHtml(s.name)}')" title="Reserve bay for faculty" style="font-size: 9.5px; color: var(--text-muted); text-decoration: underline; cursor: pointer;">Reserve</span>
+        </div>
+      </div>
+    `;
+      }).join('');
+    }
+
+    // --- Campus Gate Handlers ---
+    async function lookupPlate(val) {
+      val = val.trim();
+      if (val.length < 4) return;
+      try {
+        const res = await fetch(`/api/gate/vehicle/${encodeURIComponent(val)}`);
+        const data = await res.json();
+        if (data.found && data.vehicle) {
+          document.getElementById('entry-name').value = data.vehicle.owner_name || '';
+          document.getElementById('entry-role').value = data.vehicle.role || 'student';
+          document.getElementById('entry-dept').value = data.vehicle.department || '';
+          document.getElementById('entry-roll').value = data.vehicle.roll_or_employee_id || '';
+        }
+      } catch (e) {
+        console.error("Lookup error:", e);
+      }
+    }
+
+    async function handleGateEntry(e) {
+      e.preventDefault();
+      const payload = {
+        plate_number: document.getElementById('entry-plate').value,
+        role: document.getElementById('entry-role').value,
+        owner_name: document.getElementById('entry-name').value,
+        roll_id: document.getElementById('entry-roll').value,
+        department: document.getElementById('entry-dept').value,
+        assigned_slot: document.getElementById('entry-slot').value
+      };
+
+      try {
+        const res = await fetch('/api/gate/entry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          showPassModal(data.session);
+          document.getElementById('entry-form').reset();
+          loadGateSessions();
+          fetchStatus();
+        } else {
+          alert(data.message || "Entry failed");
+        }
+      } catch (err) {
+        alert("Network error processing entry");
+      }
+    }
+
+    function showPassModal(session) {
+      document.getElementById('modal-slot').textContent = session.slot_id;
+      document.getElementById('modal-token').textContent = session.pass_token;
+      document.getElementById('modal-plate').textContent = session.plate_number;
+      document.getElementById('modal-driver').textContent = session.owner_name || session.roll_id || 'Student/Faculty';
+      document.getElementById('modal-role').textContent = session.role.toUpperCase();
+      document.getElementById('modal-time').textContent = session.entry_time;
+      document.getElementById('pass-modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('pass-modal').classList.remove('show');
+    }
+
+    async function handleGateExit(e) {
+      e.preventDefault();
+      const query = document.getElementById('exit-query').value.trim();
+      try {
+        const res = await fetch('/api/gate/exit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          const s = data.session;
+          document.getElementById('receipt-plate').textContent = s.plate_number;
+          document.getElementById('receipt-slot').textContent = s.slot_id;
+          document.getElementById('receipt-duration').textContent = s.duration_minutes;
+          document.getElementById('receipt-fee').textContent = `$${s.fee.toFixed(2)}`;
+          document.getElementById('exit-result-box').style.display = 'block';
+          document.getElementById('exit-form').reset();
+          loadGateSessions();
+          fetchStatus();
+        } else {
+          alert(data.message || "Exit session not found");
+        }
+      } catch (err) {
+        alert("Network error processing exit");
+      }
+    }
+
+    async function loadGateSessions() {
+      try {
+        const res = await fetch('/api/gate/sessions');
+        const data = await res.json();
+        const tbody = document.getElementById('sessions-table-body');
+        if (!data.active || data.active.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 18px;">No vehicles currently parked.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = data.active.map(s => `
+      <tr>
+        <td style="font-family: 'Space Mono', monospace; font-weight: bold; color: var(--kec-blue);">${s.pass_token}</td>
+        <td style="font-weight: 600; color: var(--kec-navy);">${s.plate_number}</td>
+        <td><span class="slot-cat-badge">${s.role}</span></td>
+        <td style="font-family: 'Space Mono', monospace; font-weight: bold; color: var(--kec-green);">${s.slot_id}</td>
+        <td style="color: var(--text-muted);">${s.entry_time}</td>
+        <td><span style="color: var(--kec-green); font-weight: bold;">● PARKED</span></td>
+        <td>
+          <button class="dashboard-btn secondary" style="font-size: 11px; padding: 3px 8px;" onclick="quickExit('${s.pass_token}')">Exit</button>
+        </td>
+      </tr>
+    `).join('');
+      } catch (err) {
+        console.error("loadGateSessions error:", err);
+      }
+    }
+
+    function quickExit(token) {
+      document.getElementById('exit-query').value = token;
+      handleGateExit(new Event('submit'));
+    }
+
+    // --- Reservations Handlers ---
+    let currentReservationSlots = [];
+
+    function populateReservationLotOptions(lots) {
+      if (!lots || lots.length === 0) return;
+      const lotSelect = document.getElementById('res-lot-select');
+      const filterSelect = document.getElementById('res-filter-lot');
+
+      if (lotSelect && lotSelect.options.length <= 1) {
+        const cur = lotSelect.value || currentActiveLot || 'lot_a';
+        lotSelect.innerHTML = lots.map(l => `
+          <option value="${escapeHtml(l.id || l.lot_id)}">
+            ${escapeHtml(l.name || l.lot_name)} (${l.is_live ? '● Live Cam' : 'Active Zone'})
+          </option>
+        `).join('');
+        lotSelect.value = cur;
+        onReservationLotChange(lotSelect.value);
+      }
+
+      if (filterSelect && filterSelect.options.length <= 1) {
+        const curFilter = filterSelect.value || '';
+        filterSelect.innerHTML = `<option value="">All Campus Lots</option>` + lots.map(l => `
+          <option value="${escapeHtml(l.id || l.lot_id)}" ${curFilter === (l.id || l.lot_id) ? 'selected' : ''}>
+            ${escapeHtml(l.name || l.lot_name)}
+          </option>
+        `).join('');
+      }
+    }
+
+    async function onReservationLotChange(lotId) {
+      const slotDropdown = document.getElementById('res-slot-dropdown');
+      if (!slotDropdown) return;
+
+      slotDropdown.innerHTML = '<option value="">-- Choose Slot --</option>';
+
+      try {
+        const res = await fetch(`/api/status?lot=${encodeURIComponent(lotId)}`);
+        const data = await res.json();
+        if (data && data.slots && data.slots.length > 0) {
+          currentReservationSlots = data.slots;
+          slotDropdown.innerHTML = '<option value="">-- Choose Slot --</option>' + data.slots.map(s => `
+            <option value="${escapeHtml(s.name)}">
+              ${escapeHtml(s.name)} (${escapeHtml(s.category || 'student')}) [${s.state}]
+            </option>
+          `).join('');
+        } else {
+          slotDropdown.innerHTML = `
+            <option value="">-- Choose Bay --</option>
+            <option value="BAY-01">BAY-01</option>
+            <option value="BAY-02">BAY-02</option>
+            <option value="BAY-03">BAY-03</option>
+            <option value="BAY-04">BAY-04</option>
+            <option value="BAY-05">BAY-05</option>
+          `;
+        }
+      } catch (e) {
+        console.error("Failed to load slots for lot", e);
+      }
+    }
+
+    function onReservationSlotDropdownChange(val) {
+      if (val) {
+        document.getElementById('res-slot').value = val;
+      }
+    }
+
+    function toggleCustomDuration(val) {
+      const customInput = document.getElementById('res-custom-duration');
+      if (val === 'custom') {
+        customInput.style.display = 'block';
+        customInput.focus();
+      } else {
+        customInput.style.display = 'none';
+      }
+    }
+
+    async function loadReservations(lotFilter = null) {
+      try {
+        const filterEl = document.getElementById('res-filter-lot');
+        const filterVal = lotFilter !== null ? lotFilter : (filterEl ? filterEl.value : '');
+        const url = filterVal ? `/api/reservations?lot=${encodeURIComponent(filterVal)}` : '/api/reservations';
+        const res = await fetch(url);
+        const data = await res.json();
+        const container = document.getElementById('reservations-list-container');
+        if (!data.reservations || data.reservations.length === 0) {
+          container.innerHTML = `<div style="text-align:center; color: var(--text-muted); padding: 20px;">No active faculty reservations ${filterVal ? 'for this lot' : 'on campus'}.</div>`;
+          return;
+        }
+        container.innerHTML = data.reservations.map(r => `
+      <div style="background: var(--white); border: 1.5px solid var(--border-light); border-left: 4px solid var(--kec-blue); border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-sm); gap: 12px; flex-wrap: wrap;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong style="font-family: 'Space Mono', monospace; font-size: 16px; color: var(--kec-blue);">${escapeHtml(r.slot_id)}</strong>
+            <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--kec-blue-light); color: var(--kec-blue); border: 1px solid var(--kec-blue-border); font-family: 'Space Mono', monospace;">
+              📍 ${escapeHtml(r.lot_name || (r.lot_id ? r.lot_id.toUpperCase() : 'CAMPUS'))}
+            </span>
+            <span class="slot-cat-badge">${escapeHtml(r.role)}</span>
+            <span style="font-weight: 700; color: var(--kec-navy);">${escapeHtml(r.reserved_for)}</span>
+            <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0369a1; font-family: 'Space Mono', monospace;">⏱ ${r.duration_hours ? r.duration_hours + 'h' : 'Active'}</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            ${escapeHtml(r.notes || 'Reserved Bay')} · Plate: ${escapeHtml(r.plate_number || 'N/A')} · Valid: ${escapeHtml(r.start_time)} - ${escapeHtml(r.end_time)}
+          </div>
+        </div>
+        <button class="dashboard-btn secondary" style="font-size: 11px; padding: 4px 10px; color: var(--kec-navy);" onclick="cancelReservation(${r.id})">Cancel</button>
+      </div>
+    `).join('');
+      } catch (err) {
+        console.error("loadReservations error:", err);
+      }
+    }
+
+    async function handleCreateReservation(e) {
+      e.preventDefault();
+      const durSelect = document.getElementById('res-duration').value;
+      let durationHours = parseFloat(durSelect);
+      if (durSelect === 'custom') {
+        const customVal = parseFloat(document.getElementById('res-custom-duration').value);
+        if (!isNaN(customVal) && customVal > 0) {
+          durationHours = customVal;
+        } else {
+          alert('Please enter a valid custom parking duration in hours.');
+          return;
+        }
+      }
+
+      const lotSelect = document.getElementById('res-lot-select');
+      const selectedLot = lotSelect ? lotSelect.value : (currentActiveLot || 'lot_a');
+
+      const payload = {
+        lot_id: selectedLot,
+        slot_id: document.getElementById('res-slot').value.trim(),
+        reserved_for: document.getElementById('res-for').value.trim(),
+        role: document.getElementById('res-role').value,
+        duration_hours: durationHours,
+        plate_number: document.getElementById('res-plate').value.trim(),
+        notes: document.getElementById('res-notes').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/reservations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert(data.message);
+          document.getElementById('reservation-form').reset();
+          document.getElementById('res-custom-duration').style.display = 'none';
+          document.getElementById('res-duration').value = '4';
+          if (lotSelect) {
+            lotSelect.value = selectedLot;
+            onReservationLotChange(selectedLot);
+          }
+          loadReservations();
+          fetchStatus();
+        } else {
+          alert(data.message || "Reservation failed");
+        }
+      } catch (err) {
+        alert("Network error processing reservation");
+      }
+    }
+
+    async function cancelReservation(id) {
+      if (!confirm("Are you sure you want to cancel this reservation?")) return;
+      try {
+        await fetch(`/api/reservations/${id}`, { method: 'DELETE' });
+        loadReservations();
+        fetchStatus();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function quickReserve(slotName) {
+      document.getElementById('res-slot').value = slotName;
+      const lotSelect = document.getElementById('res-lot-select');
+      if (lotSelect && currentActiveLot) {
+        lotSelect.value = currentActiveLot;
+        onReservationLotChange(currentActiveLot);
+      }
+      switchTab('tab-reservations');
+    }
+
+    // --- Analytics Charts ---
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/api/analytics');
+        const data = await res.json();
+
+        document.getElementById('kpi-duration').textContent = `${data.avg_duration_minutes || 115}m`;
+        document.getElementById('kpi-peak').textContent = data.peak_hour || '09:00 - 10:00 AM';
+        document.getElementById('kpi-turnover').textContent = data.turnover_rate || '2.4 cars/bay';
+
+        // 1. Rush Hour Chart
+        if (rushChart) rushChart.destroy();
+        const ctxRush = document.getElementById('rushHourChart').getContext('2d');
+        rushChart = new Chart(ctxRush, {
+          type: 'line',
+          data: {
+            labels: data.hourly_traffic.map(h => h.hour),
+            datasets: [{
+              label: 'Campus Inflow (Vehicles / Hour)',
+              data: data.hourly_traffic.map(h => h.count),
+              borderColor: '#0052cc',
+              backgroundColor: 'rgba(0, 82, 204, 0.12)',
+              fill: true,
+              tension: 0.35,
+              pointBackgroundColor: '#008751',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { color: 'rgba(0, 40, 85, 0.06)' }, ticks: { color: '#002855' } },
+              y: { grid: { color: 'rgba(0, 40, 85, 0.06)' }, ticks: { color: '#002855' } }
+            },
+            plugins: {
+              legend: { labels: { color: '#002855', font: { weight: 'bold' } } }
+            }
+          }
+        });
+
+        // 2. Roles Donut Chart
+        if (roleChart) roleChart.destroy();
+        const ctxRole = document.getElementById('roleDonutChart').getContext('2d');
+        const roleKeys = Object.keys(data.vehicles_by_role || { student: 1, faculty: 1, visitor: 1 });
+        const roleValues = Object.values(data.vehicles_by_role || { student: 25, faculty: 8, visitor: 4 });
+
+        roleChart = new Chart(ctxRole, {
+          type: 'doughnut',
+          data: {
+            labels: roleKeys.map(k => k.toUpperCase()),
+            datasets: [{
+              data: roleValues,
+              backgroundColor: ['#008751', '#0052cc', '#2563eb', '#b9d5fc'],
+              borderColor: '#ffffff',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#002855', font: { weight: 'bold' } } }
+            }
+          }
+        });
+      } catch (err) {
+        console.error("loadAnalytics error:", err);
+      }
+    }
+
+    // --- Violations Handlers ---
+    async function loadViolations() {
+      try {
+        const res = await fetch('/api/violations');
+        const data = await res.json();
+        const container = document.getElementById('violations-container');
+        if (!data.violations || data.violations.length === 0) {
+          container.innerHTML = `<div style="text-align:center; color: var(--kec-green); padding: 24px; font-weight: bold;">✔ No active parking violations detected.</div>`;
+          return;
+        }
+        container.innerHTML = data.violations.map(v => `
+      <div class="violation-card">
+        <div>
+          <div class="violation-title">
+            <span>● ${v.violation_type}</span>
+            <span style="font-family: 'Space Mono', monospace; font-size: 13px; color: var(--kec-blue);">[Bay ${v.slot_id || 'N/A'}]</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            Plate: <strong style="color: var(--kec-navy);">${v.plate_number || 'Unknown'}</strong> · ${v.details} · Logged: ${v.timestamp}
+          </div>
+        </div>
+        <button class="dashboard-btn secondary" style="font-size: 11.5px; padding: 4px 12px;" onclick="resolveViolation(${v.id})">Mark Resolved</button>
+      </div>
+    `).join('');
+      } catch (err) {
+        console.error("loadViolations error:", err);
+      }
+    }
+
+    async function resolveViolation(id) {
+      try {
+        await fetch('/api/violations/resolve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ violation_id: id })
+        });
+        loadViolations();
+        fetchStatus();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function reportQuickViolation() {
+      const slot_id = prompt("Enter Bay ID with violation (e.g. S3):");
+      if (!slot_id) return;
+      const plate_number = prompt("Enter Vehicle Plate (optional):", "UNKNOWN") || "UNKNOWN";
+      const violation_type = prompt("Violation Type:", "Unauthorized Bay Parking");
+      const details = prompt("Details / Notes:", "Parked in unauthorized faculty zone");
+
+      try {
+        await fetch('/api/violations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slot_id, plate_number, violation_type, details })
+        });
+        loadViolations();
+        fetchStatus();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // --- Layout Editor Integration ---
+    const canvas = document.getElementById('edit-canvas');
+    const ctx = canvas.getContext('2d');
+    const videoImg = document.getElementById('video-stream');
+
+    async function enterEditMode() {
+      isEditMode = true;
+      document.getElementById('edit-toolbar').style.display = 'flex';
+      document.getElementById('slot-editor-panel').style.display = 'block';
+      document.getElementById('edit-layout-btn').style.display = 'none';
+      canvas.style.display = 'block';
+
+      // Fetch current layout
+      const res = await fetch('/api/layout');
+      const data = await res.json();
+      slotsData = data.slots || [];
+      selectedSlotIndex = -1;
+
+      resizeCanvas();
+      renderEditCanvas();
+      renderSlotEditorList();
+    }
+
+    function exitEditMode() {
+      isEditMode = false;
+      document.getElementById('edit-toolbar').style.display = 'none';
+      document.getElementById('slot-editor-panel').style.display = 'none';
+      document.getElementById('edit-layout-btn').style.display = 'flex';
+      canvas.style.display = 'none';
+    }
+
+    function resizeCanvas() {
+      canvas.width = 1280;
+      canvas.height = 720;
+    }
+
+    function renderEditCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      slotsData.forEach((s, idx) => {
+        const [x0, y0, x1, y1] = s.bbox;
+        const isSelected = (idx === selectedSlotIndex);
+        ctx.strokeStyle = isSelected ? '#008751' : '#0052cc';
+        ctx.lineWidth = isSelected ? 3 : 2;
+        ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+        ctx.fillStyle = isSelected ? 'rgba(0, 135, 81, 0.25)' : 'rgba(0, 82, 204, 0.20)';
+        ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px Space Mono';
+        ctx.fillText(`${s.name} (${s.category || 'student'})`, x0 + 4, y0 + 14);
+      });
+    }
+
+    function renderSlotEditorList() {
+      const list = document.getElementById('slot-editor-list');
+      document.getElementById('slot-count-badge').textContent = slotsData.length;
+      list.innerHTML = slotsData.map((s, idx) => `
+    <div class="slot-edit-card ${idx === selectedSlotIndex ? 'selected' : ''}">
+      <input type="text" value="${s.name}" style="width: 50px; background:#fff; border:1px solid var(--kec-blue-border); color:var(--kec-navy); padding:2px 4px; font-weight:bold;" onchange="updateSlotName(${idx}, this.value)">
+      <select onchange="updateSlotCategory(${idx}, this.value)">
+        <option value="faculty" ${s.category === 'faculty' ? 'selected' : ''}>Faculty</option>
+        <option value="student" ${s.category === 'student' ? 'selected' : ''}>Student</option>
+        <option value="visitor" ${s.category === 'visitor' ? 'selected' : ''}>Visitor</option>
+        <option value="handicap" ${s.category === 'handicap' ? 'selected' : ''}>Handicap</option>
+      </select>
+      <button style="background:transparent; border:none; color:var(--kec-navy); font-weight:bold; cursor:pointer;" onclick="deleteSlot(${idx})">✕</button>
+    </div>
+  `).join('');
+    }
+
+    function updateSlotName(idx, val) {
+      if (slotsData[idx]) {
+        slotsData[idx].name = val.trim();
+        renderEditCanvas();
+      }
+    }
+
+    function updateSlotCategory(idx, cat) {
+      if (slotsData[idx]) {
+        slotsData[idx].category = cat;
+        renderEditCanvas();
+      }
+    }
+
+    function deleteSlot(idx) {
+      slotsData.splice(idx, 1);
+      selectedSlotIndex = -1;
+      renderEditCanvas();
+      renderSlotEditorList();
+    }
+
+    async function saveLayout() {
+      try {
+        const res = await fetch('/api/layout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slots: slotsData })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert("Layout updated and saved successfully!");
+          exitEditMode();
+          fetchStatus();
+        } else {
+          alert("Failed to save layout: " + data.message);
+        }
+      } catch (err) {
+        alert("Error saving layout: " + err);
+      }
+    }
+
+    // Canvas Mouse Events
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      startX = (e.clientX - rect.left) * scaleX;
+      startY = (e.clientY - rect.top) * scaleY;
+
+      // Right-click delete
+      if (e.button === 2) {
+        e.preventDefault();
+        const hit = slotsData.findIndex(s => {
+          const [x0, y0, x1, y1] = s.bbox;
+          return startX >= x0 && startX <= x1 && startY >= y0 && startY <= y1;
+        });
+        if (hit !== -1) deleteSlot(hit);
+        return;
+      }
+
+      // Left-click start draw
+      drawing = true;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!drawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const currX = (e.clientX - rect.left) * scaleX;
+      const currY = (e.clientY - rect.top) * scaleY;
+
+      renderEditCanvas();
+      ctx.strokeStyle = '#008751';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.min(startX, currX), Math.min(startY, currY), Math.abs(currX - startX), Math.abs(currY - startY));
+    });
+
+    canvas.addEventListener('mouseup', (e) => {
+      if (!drawing) return;
+      drawing = false;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const endX = (e.clientX - rect.left) * scaleX;
+      const endY = (e.clientY - rect.top) * scaleY;
+
+      const w = Math.abs(endX - startX);
+      const h = Math.abs(endY - startY);
+      if (w > 15 && h > 15) {
+        const x0 = Math.round(Math.min(startX, endX));
+        const y0 = Math.round(Math.min(startY, endY));
+        const x1 = Math.round(Math.max(startX, endX));
+        const y1 = Math.round(Math.max(startY, endY));
+        const newName = `S${slotsData.length + 1}`;
+        slotsData.push({ name: newName, category: 'student', bbox: [x0, y0, x1, y1] });
+        renderEditCanvas();
+        renderSlotEditorList();
+      }
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // ================= ANIMATED GUIDANCE TRAJECTORY ENGINE =================
+    let isGuidancePathEnabled = true;
+    let userSelectedGuidedSlot = null;
+    let currentGuidanceSlots = [];
+    let currentRecommendedSlot = null;
+    let pathAnimOffset = 0;
+    let trajectoryAnimId = null;
+
+    function toggleGuidancePath() {
+      isGuidancePathEnabled = !isGuidancePathEnabled;
+      const btn = document.getElementById('stream-path-toggle-btn');
+      if (btn) {
+        if (isGuidancePathEnabled) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      }
+      const canvas = document.getElementById('guidance-trajectory-canvas');
+      if (canvas && !isGuidancePathEnabled) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function setGuidanceTarget(slotName) {
+      if (userSelectedGuidedSlot === slotName) {
+        userSelectedGuidedSlot = null; // Toggle back to AI recommended
+      } else {
+        userSelectedGuidedSlot = slotName;
+      }
+      updateGuidanceDisplay();
+      if (currentGuidanceSlots && currentGuidanceSlots.length > 0) {
+        renderSlotGrid(currentGuidanceSlots, currentRecommendedSlot);
+      }
+    }
+
+    function resetGuidanceToRecommended() {
+      userSelectedGuidedSlot = null;
+      updateGuidanceDisplay();
+      if (currentGuidanceSlots && currentGuidanceSlots.length > 0) {
+        renderSlotGrid(currentGuidanceSlots, currentRecommendedSlot);
+      }
+    }
+
+    function computeTrajectoryPoints(targetSlot) {
+      if (!targetSlot || !targetSlot.bbox) return null;
+
+      const [x0, y0, x1, y1] = targetSlot.bbox;
+      const slotCx = (x0 + x1) / 2;
+      const slotCy = (y0 + y1) / 2;
+
+      // ─── Lot A real layout (1280×720 canvas) ─────────────────────────────────
+      // Aerial view shows cars parked in VERTICAL columns (nose up/down).
+      // Driving aisles run VERTICALLY between the columns.
+      // One horizontal perimeter road runs across the TOP of the lot.
+      //
+      //  Gate is at TOP-LEFT (~x=35, y=95).
+      //  Top perimeter road: y ≈ 108
+      //  Left entry connector: x ≈ 78
+      //
+      //  Vertical driving aisles (X centrelines, read from left→right in image):
+      //    Aisle A: x ≈ 165   (between left wall and column-1)
+      //    Aisle B: x ≈ 300   (between column-1 and column-2)
+      //    Aisle C: x ≈ 455   (between column-2 and column-3)
+      //    Aisle D: x ≈ 625   (between column-3 and column-4)
+      //    Aisle E: x ≈ 800   (between column-4 and column-5)
+      //    Aisle F: x ≈ 970   (between column-5 and column-6)
+      //    Aisle G: x ≈ 1130  (between column-6 and right edge)
+      //
+      // Verified against real slot centres:
+      //   S7  cx=533, cy=134  → Aisle C (x≈455) or Aisle D (x≈625)
+      //   S6  cx=580, cy=294  → Aisle C (x≈455) or Aisle D (x≈625)
+      //   S3  cx=733, cy=314  → Aisle D (x≈625) or Aisle E (x≈800)
+      //   S5  cx=379, cy=368  → Aisle B (x≈300) or Aisle C (x≈455)
+      //   S2  cx=880, cy=312  → Aisle E (x≈800) or Aisle F (x≈970)
+      //   S1  cx=885, cy=248  → Aisle E (x≈800) or Aisle F (x≈970)
+      //   S4  cx=424, cy=435  → Aisle B (x≈300) or Aisle C (x≈455)
+
+      const TOP_ROAD_Y   = 108;   // horizontal perimeter road at top
+      const LEFT_ENTRY_X = 78;    // vertical entry road from gate
+
+      // Vertical aisle X positions
+      const AISLES_X = [165, 300, 455, 625, 800, 970, 1130];
+
+      // Pick the vertical aisle closest to the slot's X centre
+      let bestAisleX = AISLES_X[0];
+      let bestDist   = Infinity;
+      for (const ax of AISLES_X) {
+        const d = Math.abs(ax - slotCx);
+        if (d < bestDist) { bestDist = d; bestAisleX = ax; }
+      }
+
+      // ─── Build lane-correct waypoints ─────────────────────────────────────────
+      // 1. Gate entrance
+      // 2. Move RIGHT along top perimeter road to the entry connector
+      // 3. Move RIGHT along top road to the correct vertical aisle
+      // 4. Drop DOWN the vertical aisle to the slot's Y level
+      // 5. Move SIDEWAYS into the slot bay
+      const waypoints = [];
+
+      // Step 1 – Gate
+      waypoints.push({ x: 35,  y: 95 });
+
+      // Step 2 – Top of the left entry connector (join the perimeter road)
+      waypoints.push({ x: LEFT_ENTRY_X, y: TOP_ROAD_Y });
+
+      // Step 3 – Drive along the top perimeter road to the aisle column
+      waypoints.push({ x: bestAisleX, y: TOP_ROAD_Y });
+
+      // Step 4 – Drive down the vertical aisle to the slot's row
+      //          Stop a little ABOVE the slot so the final move is a turn-in
+      const approachY = slotCy - 5;
+      waypoints.push({ x: bestAisleX, y: approachY });
+
+      // Step 5 – Turn sideways from aisle into the slot bay
+      waypoints.push({ x: slotCx, y: slotCy });
+
+      return interpolateCatmullRom(waypoints, 22);
+    }
+
+    function interpolateCatmullRom(pts, samplesPerSegment = 16) {
+      if (!pts || pts.length < 2) return pts;
+      const padded = [pts[0], ...pts, pts[pts.length - 1]];
+      const dense = [];
+
+      for (let i = 0; i < padded.length - 3; i++) {
+        const p0 = padded[i];
+        const p1 = padded[i + 1];
+        const p2 = padded[i + 2];
+        const p3 = padded[i + 3];
+
+        for (let s = 0; s < samplesPerSegment; s++) {
+          const t = s / samplesPerSegment;
+          const t2 = t * t;
+          const t3 = t2 * t;
+
+          const x = 0.5 * (
+            (2 * p1.x) +
+            (-p0.x + p2.x) * t +
+            (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+            (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+          );
+
+          const y = 0.5 * (
+            (2 * p1.y) +
+            (-p0.y + p2.y) * t +
+            (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+            (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+          );
+
+          dense.push({ x, y });
+        }
+      }
+      dense.push(pts[pts.length - 1]);
+      return dense;
+    }
+
+    function drawGuidanceTrajectoryFrame(timestamp) {
+      trajectoryAnimId = requestAnimationFrame(drawGuidanceTrajectoryFrame);
+
+      if (!isGuidancePathEnabled || isEditMode) return;
+
+      const canvas = document.getElementById('guidance-trajectory-canvas');
+      if (!canvas) return;
+
+      if (canvas.width !== 1280 || canvas.height !== 720) {
+        canvas.width = 1280;
+        canvas.height = 720;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const activeTargetName = userSelectedGuidedSlot || currentRecommendedSlot;
+      if (!activeTargetName || !currentGuidanceSlots || currentGuidanceSlots.length === 0) {
+        return;
+      }
+
+      const targetSlot = currentGuidanceSlots.find(s => s.name === activeTargetName);
+      if (!targetSlot || !targetSlot.bbox) return;
+
+      const path = computeTrajectoryPoints(targetSlot);
+      if (!path || path.length < 2) return;
+
+      pathAnimOffset = (pathAnimOffset + 1.2) % 24;
+
+      let totalLength = 0;
+      const cumLengths = [0];
+      for (let i = 1; i < path.length; i++) {
+        const dx = path[i].x - path[i - 1].x;
+        const dy = path[i].y - path[i - 1].y;
+        totalLength += Math.hypot(dx, dy);
+        cumLengths.push(totalLength);
+      }
+
+      // 1. Road shadow (dark road surface underneath path — lane feel)
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(10, 20, 40, 0.55)';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+
+      // 2. Outer Glowing Ambient Halo (green glow)
+      ctx.strokeStyle = 'rgba(0, 135, 81, 0.32)';
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+
+      // 3. Solid road surface (blue → green gradient)
+      const grad = ctx.createLinearGradient(path[0].x, path[0].y, path[path.length - 1].x, path[path.length - 1].y);
+      grad.addColorStop(0,   '#0052cc');
+      grad.addColorStop(0.5, '#008751');
+      grad.addColorStop(1,   '#10b981');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+
+      // 4. White road edge lines (left + right kerb lines)
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 5. Animated centre-line dashes (moving forward — direction indicator)
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 12]);
+      ctx.lineDashOffset = -pathAnimOffset;
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 4. Animated Forward-Moving Chevrons along Path
+      const chevronSpacing = 55;
+      const flowOffset = (timestamp * 0.085) % chevronSpacing;
+      for (let dist = flowOffset; dist < totalLength - 15; dist += chevronSpacing) {
+        if (dist < 12) continue;
+        let idx = 0;
+        while (idx < cumLengths.length - 1 && cumLengths[idx + 1] < dist) {
+          idx++;
+        }
+        if (idx >= path.length - 1) continue;
+
+        const segStart = cumLengths[idx];
+        const segEnd = cumLengths[idx + 1];
+        const segLen = segEnd - segStart;
+        const t = segLen > 0 ? (dist - segStart) / segLen : 0;
+
+        const pA = path[idx];
+        const pB = path[idx + 1];
+        const cx = pA.x + (pB.x - pA.x) * t;
+        const cy = pA.y + (pB.y - pA.y) * t;
+        const angle = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-4, -5);
+        ctx.lineTo(-1.5, 0);
+        ctx.lineTo(-4, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 5. Gate 9 Entrance Marker
+      const pStart = path[0];
+      const pulsePhase = (timestamp * 0.003) % (Math.PI * 2);
+      const pulseR = 9 + Math.sin(pulsePhase) * 3;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 135, 81, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pStart.x, pStart.y, pulseR + 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#008751';
+      ctx.beginPath();
+      ctx.arc(pStart.x, pStart.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      drawCanvasPill(ctx, pStart.x + 12, pStart.y - 12, 'GATE 9 ENTRANCE', '#002855', '#10b981', '#ffffff');
+      ctx.restore();
+
+      // 6. Destination Bay Highlight & Target Bullseye
+      const [x0, y0, x1, y1] = targetSlot.bbox;
+      const pEnd = path[path.length - 1];
+
+      ctx.save();
+      const bracketLen = 14;
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + bracketLen); ctx.lineTo(x0, y0); ctx.lineTo(x0 + bracketLen, y0);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x1 - bracketLen, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + bracketLen);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x0, y1 - bracketLen); ctx.lineTo(x0, y1); ctx.lineTo(x0 + bracketLen, y1);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x1 - bracketLen, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - bracketLen);
+      ctx.stroke();
+
+      const targetPulse = (timestamp * 0.004) % (Math.PI * 2);
+      const ring1 = 7 + Math.sin(targetPulse) * 3;
+      const ring2 = 14 + Math.sin(targetPulse + 1) * 4;
+
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pEnd.x, pEnd.y, ring1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(0, 82, 204, 0.5)';
+      ctx.beginPath();
+      ctx.arc(pEnd.x, pEnd.y, ring2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(pEnd.x, pEnd.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      const estMeters = Math.round(totalLength * 0.08);
+      const isUserPick = Boolean(userSelectedGuidedSlot);
+      const badgeLabel = `${isUserPick ? 'NAVIGATE:' : 'DEST:'} ${targetSlot.name} · ~${estMeters}m`;
+      drawCanvasPill(ctx, pEnd.x - 45, y0 - 14, badgeLabel, '#002855', '#008751', '#ffffff');
+
+      ctx.restore();
+    }
+
+    function drawCanvasPill(ctx, x, y, text, bg, border, textColor) {
+      ctx.font = 'bold 11px Space Mono';
+      const textW = ctx.measureText(text).width;
+      const paddingX = 7;
+      const h = 18;
+      const w = textW + paddingX * 2;
+
+      ctx.fillStyle = bg;
+      ctx.shadowColor = 'rgba(0,0,0,0.4)';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, w, h, 4);
+      } else {
+        ctx.rect(x, y, w, h);
+      }
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.fillText(text, x + paddingX, y + 13);
+    }
+
+    function updateGuidanceDisplay() {
+      const activeTargetName = userSelectedGuidedSlot || currentRecommendedSlot;
+      const subTitle = document.getElementById('guidance-sub-title');
+      const mainTitle = document.getElementById('guidance-text');
+      const distVal = document.getElementById('guidance-distance-val');
+      const step3Title = document.getElementById('guidance-step3-title');
+      const step3Desc = document.getElementById('guidance-step3-desc');
+
+      if (!activeTargetName || !currentGuidanceSlots || currentGuidanceSlots.length === 0) {
+        if (mainTitle) mainTitle.textContent = "Detecting active slots...";
+        if (distVal) distVal.textContent = "-- m";
+        return;
+      }
+
+      const slot = currentGuidanceSlots.find(s => s.name === activeTargetName);
+      const isUserPick = Boolean(userSelectedGuidedSlot);
+      const cat = (slot && slot.category) ? slot.category.toUpperCase() : 'GENERAL';
+      const state = slot ? slot.state.toUpperCase() : 'FREE';
+
+      let distanceM = 42;
+      if (slot && slot.bbox) {
+        const [x0, y0, x1, y1] = slot.bbox;
+        const tx = (x0 + x1) / 2;
+        const ty = (y0 + y1) / 2;
+        distanceM = Math.round(Math.hypot(tx - 35, ty - 95) * 0.08);
+      }
+      const estSeconds = Math.round(distanceM * 0.6);
+
+      if (subTitle) {
+        subTitle.innerHTML = isUserPick ? 
+          `USER TARGETED BAY · <a href="javascript:resetGuidanceToRecommended()" style="color:var(--kec-blue); text-decoration:underline;">Reset to AI Recommended</a>` :
+          `AI OPTIMAL WAYFINDING · ${cat} ZONE`;
+      }
+
+      if (mainTitle) {
+        mainTitle.innerHTML = `Route to <strong>Bay ${escapeHtml(activeTargetName)}</strong> · <span style="color: ${state === 'FREE' ? 'var(--kec-green)' : 'var(--kec-blue)'};">${state}</span> (~${distanceM}m · ${estSeconds}s drive)`;
+      }
+
+      if (distVal) {
+        distVal.textContent = `~${distanceM}m`;
+      }
+
+      if (step3Title) {
+        step3Title.textContent = `Bay ${activeTargetName} (${cat})`;
+      }
+
+      if (step3Desc) {
+        step3Desc.textContent = (state === 'FREE') ? 'Pull directly into bay' : `Assigned bay [${state}]`;
+      }
+    }
+
+    // Initial setup & start polling
+    window.addEventListener('load', () => {
+      fetchStatus();
+      loadCampusLots();
+      trajectoryAnimId = requestAnimationFrame(drawGuidanceTrajectoryFrame);
+      refreshTimer = setInterval(() => {
+        fetchStatus();
+        loadCampusLots();
+      }, 3000);
+    });
+  </script>
+</body>
+
+</html>
